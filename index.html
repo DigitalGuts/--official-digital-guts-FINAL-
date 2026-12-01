@@ -1033,6 +1033,33 @@ body.merch-mode .releases-section {
 .merch-remove:hover, .merch-remove:focus-visible { color: #fff; outline: none; }
 .merch-total { display: flex; justify-content: space-between; margin: 18px 0 4px; font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .merch-small { font-size: 12px; line-height: 1.7; letter-spacing: .06em; opacity: .8; }
+
+/* Merch card refresh: smaller pictures, bigger white names, swatches, out-of-stock */
+.merch-card { text-align: center; }
+.merch-card .merch-img { position: relative; width: 86%; margin: 0 auto; }
+.merch-card .merch-name { margin: 12px 0 4px; font-size: 20px; line-height: 1.2; color: #fff; transition: color .18s ease; }
+.merch-card .merch-price { font-size: 15px; color: #fff; opacity: 1; transition: color .18s ease; }
+.merch-card:hover .merch-name, .merch-card:hover .merch-price,
+.merch-card:focus-visible .merch-name, .merch-card:focus-visible .merch-price { color: var(--red); }
+.merch-swatches { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.merch-sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); display: inline-block; position: relative; }
+.merch-sw.off { opacity: .35; }
+.merch-sw.off::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #ff0000; transform: rotate(45deg); }
+.merch-card.is-oos .merch-img img, .merch-bigwrap.is-oos img { filter: grayscale(1); }
+.merch-oos-tag {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  color: var(--red); font-weight: 900; font-size: clamp(15px, 2.2vw, 28px); letter-spacing: .14em; text-transform: uppercase;
+  text-shadow: 0 0 8px #000, 0 0 3px #000; background: rgba(0,0,0,.28); pointer-events: none;
+}
+.merch-bigwrap { position: relative; }
+.merch-opt:disabled { opacity: .35; text-decoration: line-through; }
+.merch-opt:disabled:hover { color: var(--red); border-color: rgba(255,0,0,.55); }
+.merch-primary:disabled { opacity: .4; }
+@media (max-width: 700px) {
+  .merch-card .merch-name { font-size: 14px; }
+  .merch-card .merch-price { font-size: 12px; }
+  .merch-sw { width: 13px; height: 13px; gap: 5px; }
+}
 @media (max-width: 760px) {
   .merch-detail { grid-template-columns: 1fr; }
   .merch-panel { margin: 0; min-height: 100%; padding: 18px; border: 0; }
@@ -2159,6 +2186,23 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     $("merch-cart-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
   }
 
+  // ---------- STOCK + COLORS ----------
+  const OOS_RE = /out[_ ]of[_ ]stock|discontinued|unavailable/i;
+  const isOos = (v) => !!(v.availability && OOS_RE.test(String(v.availability)));
+  const inStock = (p) => p.variants.filter((v) => !isOos(v));
+  const COLOR_HEX = [
+    [/black/, "#111111"], [/white/, "#f2f2f2"],
+    [/charcoal|carbon|dark gr[ae]y/, "#4a4a4a"], [/heather|gr[ae]y|ash|silver/, "#9a9a9a"],
+    [/navy/, "#1b2a4a"], [/royal|blue|teal/, "#2a52be"], [/red|maroon|burgundy/, "#a01515"],
+    [/pink/, "#e88fb0"], [/green|olive|forest/, "#2e6b3a"], [/yellow|gold|mustard/, "#e0b020"],
+    [/orange/, "#e07020"], [/purple|violet/, "#6a3fa0"], [/brown|tan|sand|natural|cream/, "#a58660"]
+  ];
+  function colorHex(name) {
+    const n = String(name || "").toLowerCase();
+    for (const [re, hex] of COLOR_HEX) if (re.test(n)) return hex;
+    return "#777777";
+  }
+
   // ---------- LOAD PRODUCTS (only when the Merch tab is first opened) ----------
   let loaded = false;
   async function load() {
@@ -2233,37 +2277,74 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const cur = p.variants[0] && p.variants[0].currency;
       const priceText = p.minPrice == null ? "" :
         (p.minPrice === p.maxPrice ? money(p.minPrice, cur) : "From " + money(p.minPrice, cur));
-      const img = el("img", { src: p.thumbnail || (p.variants[0] && p.variants[0].image) || "", alt: p.name, loading: "lazy" });
-      grid.appendChild(el("button", { type: "button", class: "merch-card", onclick: () => openProduct(p) }, [
-        el("div", { class: "merch-img" }, [img]),
-        el("div", { class: "merch-name", text: p.name }),
-        el("div", { class: "merch-price", text: priceText })
-      ]));
+      const avail = inStock(p);
+      const oos = avail.length === 0;
+      // If the first option is sold out, show a color/size you CAN order instead.
+      const imgSrc = oos ? (p.thumbnail || pickImage(p, p.variants[0], p.variants[0].color))
+                         : pickImage(p, avail[0], avail[0].color);
+      const img = el("img", { src: imgSrc, alt: p.name, loading: "lazy" });
+      const box = el("div", { class: "merch-img" }, [img, oos ? el("div", { class: "merch-oos-tag", text: "Out of stock" }) : null]);
+      const kids = [box, el("div", { class: "merch-name", text: p.name }), el("div", { class: "merch-price", text: priceText })];
+
+      const colors = unique(p.variants.map((v) => v.color));
+      if (colors.length > 1) {
+        const sw = el("div", { class: "merch-swatches" });
+        colors.forEach((c) => {
+          const ok = p.variants.some((v) => v.color === c && !isOos(v));
+          sw.appendChild(el("span", {
+            class: "merch-sw" + (ok ? "" : " off"), style: "background:" + colorHex(c),
+            title: c + (ok ? "" : " (out of stock)"), "data-color": c
+          }));
+        });
+        sw.addEventListener("mouseover", (e) => {
+          const c = e.target.getAttribute && e.target.getAttribute("data-color");
+          if (!c) return;
+          const v = p.variants.find((x) => x.color === c && !isOos(x)) || p.variants.find((x) => x.color === c);
+          img.src = pickImage(p, v, c);
+        });
+        sw.addEventListener("mouseleave", () => { img.src = imgSrc; });
+        kids.push(sw);
+      }
+      grid.appendChild(el("button", {
+        type: "button", class: "merch-card" + (oos ? " is-oos" : ""),
+        onclick: (e) => openProduct(p, e.target.getAttribute && e.target.getAttribute("data-color"))
+      }, kids));
     });
   }
   $("merch-search").addEventListener("input", (e) => { view.q = e.target.value; if (products.length) renderGrid(); });
   $("merch-sort").addEventListener("change", (e) => { view.sort = e.target.value; if (products.length) renderGrid(); });
 
   // ---------- PRODUCT DETAIL ----------
-  function openProduct(p) {
+  function openProduct(p, preferred) {
     const colors = unique(p.variants.map((v) => v.color));
-    const state = { color: colors[0] || null, size: null, qty: 1 };
-    const sizesForColor = () => sortSizes(unique(p.variants.filter((v) => (v.color || null) === state.color).map((v) => v.size)));
-    const currentVariant = () => p.variants.find((v) => (v.color || null) === state.color && (v.size || null) === state.size) || null;
+    const sameColor = (v, c) => (v.color || null) === (c || null);
+    const colorOk = (c) => p.variants.some((v) => sameColor(v, c) && !isOos(v));
+    const allOos = !p.variants.some((v) => !isOos(v));
+    const start = (preferred && colors.includes(preferred) && colorOk(preferred)) ? preferred : (colors.find(colorOk) || colors[0] || null);
+    const state = { color: start, size: null, qty: 1 };
+    const ofColor = () => p.variants.filter((v) => sameColor(v, state.color));
+    const sizesForColor = () => sortSizes(unique(ofColor().map((v) => v.size)));
+    const sizeOk = (s) => ofColor().some((v) => (v.size || null) === (s || null) && !isOos(v));
+    const currentVariant = () => ofColor().find((v) => (v.size || null) === (state.size || null)) || null;
 
     function render() {
       const sizes = sizesForColor();
-      if (!sizes.includes(state.size)) state.size = sizes.length === 1 ? sizes[0] : null;
+      const okSizes = sizes.filter(sizeOk);
+      if (!sizes.includes(state.size) || !sizeOk(state.size)) state.size = okSizes.length === 1 ? okSizes[0] : null;
       const root = $("merch-detail");
       root.textContent = "";
       const v = currentVariant();
-      const sameColor = p.variants.find((x) => (x.color || null) === state.color);
       const imgSrc = pickImage(p, v, state.color);
       const cur = p.variants[0] && p.variants[0].currency;
       const priceVal = v ? money(v.price, v.currency) : (p.minPrice === p.maxPrice ? money(p.minPrice, cur) : "From " + money(p.minPrice, cur));
       const msg = el("div", { class: "merch-msg", role: "status" });
 
-      const left = el("div", {}, [el("img", { class: "merch-big", src: imgSrc, alt: p.name + (state.color ? " — " + state.color : "") })]);
+      const left = el("div", {}, [
+        el("div", { class: "merch-bigwrap" + (allOos ? " is-oos" : "") }, [
+          el("img", { class: "merch-big", src: imgSrc, alt: p.name + (state.color ? " — " + state.color : "") }),
+          allOos ? el("div", { class: "merch-oos-tag", text: "Out of stock" }) : null
+        ])
+      ]);
       const right = el("div", {}, [
         el("h2", { text: p.name }),
         el("div", { class: "merch-p", text: priceVal }),
@@ -2275,6 +2356,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         const row = el("div", { class: "merch-opts" });
         colors.forEach((c) => row.appendChild(el("button", {
           type: "button", class: "merch-opt", text: c, "aria-pressed": String(c === state.color),
+          disabled: !colorOk(c), title: colorOk(c) ? null : "Out of stock",
           onclick: () => { state.color = c; state.size = null; render(); }
         })));
         right.appendChild(row);
@@ -2282,9 +2364,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (sizes.length) {
         right.appendChild(el("div", { class: "merch-label", text: "Size" }));
         const row = el("div", { class: "merch-opts" });
-        sizes.forEach((s) => row.appendChild(el("button", {
-          type: "button", class: "merch-opt", text: s, "aria-pressed": String(s === state.size),
-          onclick: () => { state.size = s; render(); }
+        sizes.forEach((sz) => row.appendChild(el("button", {
+          type: "button", class: "merch-opt", text: sz, "aria-pressed": String(sz === state.size),
+          disabled: !sizeOk(sz), title: sizeOk(sz) ? null : "Out of stock",
+          onclick: () => { state.size = sz; render(); }
         })));
         right.appendChild(row);
       }
@@ -2295,10 +2378,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         el("button", { type: "button", "aria-label": "Increase quantity", text: "+", onclick: () => { state.qty = Math.min(10, state.qty + 1); render(); } })
       ]));
       right.appendChild(el("button", {
-        type: "button", class: "merch-primary", text: "Add to cart",
+        type: "button", class: "merch-primary", text: allOos ? "Out of stock" : "Add to cart", disabled: allOos,
         onclick: () => {
           const variant = currentVariant();
-          if (!variant) { msg.textContent = sizes.length ? "Please choose a size." : "This option isn't available."; return; }
+          if (!variant || isOos(variant)) { msg.textContent = sizes.length ? "Please choose a size." : "This option isn't available."; return; }
           addToCart(p, variant, state.qty);
           closeOverlay("merch-detail-overlay");
           openCart();
