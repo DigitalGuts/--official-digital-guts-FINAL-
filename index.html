@@ -1060,6 +1060,14 @@ body.merch-mode .releases-section {
   .merch-card .merch-price { font-size: 12px; }
   .merch-sw { width: 13px; height: 13px; gap: 5px; }
 }
+
+/* Light-grey tile behind product pictures so white items (shirts, stickers) stand out.
+   Change --merch-tile to #ffffff for pure white, or a darker grey for more contrast. */
+:root { --merch-tile: #cfcfcf; }
+.merch-card .merch-img, .merch-bigwrap { background: var(--merch-tile); }
+.merch-card .merch-img img, .merch-big { mix-blend-mode: multiply; }
+.merch-big { background: transparent; }
+.merch-line img { background: var(--merch-tile); }
 @media (max-width: 760px) {
   .merch-detail { grid-template-columns: 1fr; }
   .merch-panel { margin: 0; min-height: 100%; padding: 18px; border: 0; }
