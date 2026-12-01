@@ -1052,7 +1052,7 @@ body.merch-mode .releases-section {
   text-shadow: 0 0 8px #000, 0 0 3px #000; background: rgba(0,0,0,.28); pointer-events: none;
 }
 .merch-bigwrap { position: relative; }
-.merch-opt:disabled { opacity: .35; text-decoration: line-through; }
+.merch-opt:disabled { opacity: .55; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #fff; }
 .merch-opt:disabled:hover { color: var(--red); border-color: rgba(255,0,0,.55); }
 .merch-primary:disabled { opacity: .4; }
 @media (max-width: 700px) {
@@ -2211,28 +2211,61 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     return "#777777";
   }
 
-  // ---------- LOAD PRODUCTS (only when the Merch tab is first opened) ----------
-  let loaded = false;
+  // ---------- LOAD + LIVE REFRESH ----------
+  const REFRESH_MS = 60000; // checks Printful for stock changes about once a minute while the Merch tab is open
+  let loaded = false, lastLoad = 0, busy = false, lastSig = "", currentDetail = null;
+
+  async function fetchProducts() {
+    const res = await fetch(API + "/products", { cache: "no-store" });
+    const data = await res.json();
+    if (!res.ok || !data.connected) throw new Error(data.error || "load failed");
+    const list = (data.products || []).filter((p) => p.variants && p.variants.length && p.minPrice > 0);
+    list.forEach((p) => p.variants.forEach((v) => { v.size = fixText(v.size); v.color = fixText(v.color); }));
+    list.forEach((p, i) => { p._i = i; p.category = categoryOf(p); });
+    return list;
+  }
+  const signature = (list) => list.map((p) => p.id + ":" + p.variants.map((v) => v.id + "/" + v.availability + "/" + v.price).join(",")).join("|");
+
   async function load() {
-    if (loaded) return;
-    loaded = true;
+    if (loaded || busy) return;
+    busy = true;
     try {
-      const res = await fetch(API + "/products");
-      const data = await res.json();
-      if (!res.ok || !data.connected) throw new Error(data.error || "load failed");
-      products = (data.products || []).filter((p) => p.variants && p.variants.length && p.minPrice > 0);
-      products.forEach((p) => p.variants.forEach((v) => { v.size = fixText(v.size); v.color = fixText(v.color); }));
-      products.forEach((p, i) => { p._i = i; p.category = categoryOf(p); });
+      products = await fetchProducts();
+      loaded = true; lastLoad = Date.now(); lastSig = signature(products);
       if (!products.length) { $("merch-status").textContent = "Merch is coming soon."; return; }
       renderCats();
       renderGrid();
     } catch (e) {
-      loaded = false;
       $("merch-status").hidden = false;
       $("merch-status").textContent = "The shop couldn't load right now. Please try again in a moment.";
-    }
+    } finally { busy = false; }
   }
-  new MutationObserver(() => { if (!panel.hidden) load(); }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+  async function refresh() {
+    if (!loaded || busy || panel.hidden || document.hidden) return;
+    busy = true;
+    try {
+      const fresh = await fetchProducts();
+      lastLoad = Date.now();
+      const sig = signature(fresh);
+      if (sig === lastSig) return;          // nothing changed, leave the page alone
+      lastSig = sig;
+      products = fresh;
+      if (view.cat !== "All" && !products.some((p) => p.category === view.cat)) view.cat = "All";
+      renderCats();
+      renderGrid();
+      if (currentDetail && !$("merch-detail-overlay").hidden) {
+        const np = products.find((p) => p.id === currentDetail.id);
+        if (np) currentDetail.update(np);
+      }
+    } catch (e) { /* keep showing what we already have */ }
+    finally { busy = false; }
+  }
+  setInterval(refresh, REFRESH_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 15000) refresh(); });
+  new MutationObserver(() => {
+    if (panel.hidden) return;
+    if (!loaded) load(); else if (Date.now() - lastLoad > 15000) refresh();
+  }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
 
   function categoryOf(p) {
     if (CATEGORY_OVERRIDES[p.name]) return CATEGORY_OVERRIDES[p.name];
@@ -2324,10 +2357,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 
   // ---------- PRODUCT DETAIL ----------
   function openProduct(p, preferred) {
-    const colors = unique(p.variants.map((v) => v.color));
+    let colors = unique(p.variants.map((v) => v.color));
     const sameColor = (v, c) => (v.color || null) === (c || null);
     const colorOk = (c) => p.variants.some((v) => sameColor(v, c) && !isOos(v));
-    const allOos = !p.variants.some((v) => !isOos(v));
+    const isAllOos = () => !p.variants.some((v) => !isOos(v));
     const start = (preferred && colors.includes(preferred) && colorOk(preferred)) ? preferred : (colors.find(colorOk) || colors[0] || null);
     const state = { color: start, size: null, qty: 1 };
     const ofColor = () => p.variants.filter((v) => sameColor(v, state.color));
@@ -2336,6 +2369,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const currentVariant = () => ofColor().find((v) => (v.size || null) === (state.size || null)) || null;
 
     function render() {
+      if (colors.length && !colorOk(state.color)) {
+        const alt = colors.find(colorOk);
+        if (alt) { state.color = alt; state.size = null; }
+      }
       const sizes = sizesForColor();
       const okSizes = sizes.filter(sizeOk);
       if (!sizes.includes(state.size) || !sizeOk(state.size)) state.size = okSizes.length === 1 ? okSizes[0] : null;
@@ -2348,9 +2385,9 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const msg = el("div", { class: "merch-msg", role: "status" });
 
       const left = el("div", {}, [
-        el("div", { class: "merch-bigwrap" + (allOos ? " is-oos" : "") }, [
+        el("div", { class: "merch-bigwrap" + (isAllOos() ? " is-oos" : "") }, [
           el("img", { class: "merch-big", src: imgSrc, alt: p.name + (state.color ? " — " + state.color : "") }),
-          allOos ? el("div", { class: "merch-oos-tag", text: "Out of stock" }) : null
+          isAllOos() ? el("div", { class: "merch-oos-tag", text: "Out of stock" }) : null
         ])
       ]);
       const right = el("div", {}, [
@@ -2386,7 +2423,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         el("button", { type: "button", "aria-label": "Increase quantity", text: "+", onclick: () => { state.qty = Math.min(10, state.qty + 1); render(); } })
       ]));
       right.appendChild(el("button", {
-        type: "button", class: "merch-primary", text: allOos ? "Out of stock" : "Add to cart", disabled: allOos,
+        type: "button", class: "merch-primary", text: isAllOos() ? "Out of stock" : "Add to cart", disabled: isAllOos(),
         onclick: () => {
           const variant = currentVariant();
           if (!variant || isOos(variant)) { msg.textContent = sizes.length ? "Please choose a size." : "This option isn't available."; return; }
@@ -2399,6 +2436,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       root.appendChild(left);
       root.appendChild(right);
     }
+    currentDetail = { id: p.id, update: (np) => { p = np; colors = unique(np.variants.map((v) => v.color)); render(); } };
     render();
     $("merch-detail-overlay").hidden = false;
     document.body.style.overflow = "hidden";
