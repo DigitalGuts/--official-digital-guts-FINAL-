@@ -11,7 +11,10 @@ window.DG_STORE = {
   supportEmail: "",
 
   /* The bar at the top of the shop. Leave "" to hide it. */
-  banner: "Free shipping worldwide",
+  banner: "",
+
+  /* Small note under the cart subtotal. */
+  cartNote: "Shipping is calculated at checkout.",
 
   /* Best sellers first, exact product names. Used by "Popularity" sorting. */
   popularOrder: [],
@@ -21,7 +24,7 @@ window.DG_STORE = {
 
   /* Text shown in every product's accordion sections. */
   delivery: [
-    "Free shipping worldwide.",
+    "Shipping cost is calculated at checkout based on your location and the items in your order, and you'll see the total before you pay.",
     "Your order ships to the address you enter at checkout. Delivery times depend on the item and your location, and tracking information is sent by email once your order ships. Import duties or taxes may apply to international orders."
   ],
   returns: [
