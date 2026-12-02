@@ -8,7 +8,7 @@ window.DG_STORE = {
 
   /* Your support email. Put it between the quotes, like "you@example.com".
      Until you do, the pages say the contact email is coming soon. */
-  supportEmail: "",
+  supportEmail: "digitalguts15@gmail.com",
 
   /* The bar at the top of the shop. Leave "" to hide it. */
   banner: "",
