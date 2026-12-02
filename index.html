@@ -2587,7 +2587,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
     const msg = el("div", { class: "merch-msg", role: "status" });
     footer.appendChild(el("div", { class: "merch-total" }, [el("span", { text: "Subtotal" }), el("span", { text: money(total, cart[0].currency) })]));
-    if (STORE.banner) footer.appendChild(el("p", { class: "merch-small", text: STORE.banner + "." }));
+    if (STORE.cartNote) footer.appendChild(el("p", { class: "merch-small", text: STORE.cartNote }));
     footer.appendChild(el("button", {
       type: "button", class: "merch-primary", text: "Checkout",
       onclick: () => {
