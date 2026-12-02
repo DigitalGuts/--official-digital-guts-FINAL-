@@ -22,6 +22,16 @@ window.DG_STORE = {
   /* Force a product into a category, e.g. "Some Product Name": "Hats" */
   categoryOverrides: {},
 
+  /* Extra pictures for a product (like the back of a shirt). Upload the picture
+     to your images folder on GitHub, then list it here. Shoppers click the
+     arrows to flip through. Example:
+       images: {
+         "Digital Guts Album Hoodie": { "Black": ["images/album-hoodie-black-back.jpg"] },
+         "Digital Guts Album T-Shirt": ["images/album-tee-back.jpg"]   // all colors
+       }
+  */
+  images: {},
+
   /* Text shown in every product's accordion sections. */
   delivery: [
     "Shipping cost is calculated at checkout based on your location and the items in your order, and you'll see the total before you pay.",
