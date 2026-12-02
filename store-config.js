@@ -1,0 +1,116 @@
+/* =====================================================================
+   DIGITAL GUTS STORE SETTINGS
+   This is the one small file you edit for store text. You never need to
+   open the big index.html for these things.
+   After editing: upload this file to GitHub (same way as before).
+   ===================================================================== */
+window.DG_STORE = {
+
+  /* Your support email. Put it between the quotes, like "you@example.com".
+     Until you do, the pages say the contact email is coming soon. */
+  supportEmail: "",
+
+  /* The bar at the top of the shop. Leave "" to hide it. */
+  banner: "Free shipping worldwide",
+
+  /* Best sellers first, exact product names. Used by "Popularity" sorting. */
+  popularOrder: [],
+
+  /* Force a product into a category, e.g. "Some Product Name": "Hats" */
+  categoryOverrides: {},
+
+  /* Text shown in every product's accordion sections. */
+  delivery: [
+    "Free shipping worldwide.",
+    "Your order ships to the address you enter at checkout. Delivery times depend on the item and your location, and tracking information is sent by email once your order ships. Import duties or taxes may apply to international orders."
+  ],
+  returns: [
+    "If your item arrives damaged, defective, misprinted or isn't what you ordered, contact us within 30 days of delivery with your order number and photos, and we'll review your request.",
+    "We can't accept returns or exchanges for size or change of mind. Please check the size options carefully before ordering."
+  ],
+  production: [
+    "Printed and finished by our fulfillment partner. Where an item is made depends on the item and your delivery address."
+  ],
+
+  /* Care instructions by type. */
+  care: {
+    apparel:  ["Machine wash cold, inside out, on a gentle cycle with similar colors.", "Do not bleach. Tumble dry low or hang dry.", "Do not iron or dry clean the print."],
+    headwear: ["Spot clean or hand wash cold.", "Air dry. Do not machine dry.", "Do not iron the print."],
+    socks:    ["Machine wash cold, inside out, with similar colors.", "Tumble dry low or hang dry.", "Do not bleach or iron."],
+    sticker:  ["Apply to a clean, dry, smooth surface.", "Wipe clean with a damp cloth."],
+    poster:   ["Frame behind glass for the best protection.", "Keep out of direct sunlight and away from moisture.", "Wipe gently with a dry cloth."],
+    flag:     ["Spot clean or hand wash cold.", "Hang dry. Do not iron the print."],
+    plush:    ["Surface wash only: spot clean with a damp cloth.", "Air dry. Do not machine wash or tumble dry."]
+  },
+
+  /* Product descriptions. The name must match the product name in Printful
+     exactly. "description" lines become the bullet list. "care" picks one of
+     the care types above. Fabric details are pulled in automatically from the
+     product's maker where available. */
+  products: {
+    "Digital Guts Album Hoodie": {
+      description: ["Hoodie featuring the Digital Guts album design.", "Unisex fit."],
+      care: "apparel"
+    },
+    "Digital Guts Dog Hoodie": {
+      description: ["Hoodie featuring the Digital Guts dog design.", "Unisex fit."],
+      care: "apparel"
+    },
+    "Peeve The World Hoodie": {
+      description: ["Hoodie featuring the Peeve The World design.", "Unisex fit."],
+      care: "apparel"
+    },
+    "Digital Guts Album T-Shirt": {
+      description: ["T-shirt featuring the Digital Guts album design.", "Unisex fit."],
+      care: "apparel"
+    },
+    "Digital Guts Dog T-Shirt": {
+      description: ["T-shirt featuring the Digital Guts dog design.", "Unisex fit."],
+      care: "apparel"
+    },
+    "Peeve The World T-Shirt": {
+      description: ["T-shirt featuring the Peeve The World design.", "Unisex fit."],
+      care: "apparel"
+    },
+    "Digital Guts Crop Top": {
+      description: ["Cropped top featuring the Digital Guts design."],
+      care: "apparel"
+    },
+    "Women's Logo Shorts": {
+      description: ["Women's shorts featuring the Digital Guts logo."],
+      care: "apparel"
+    },
+    "Digital Guts Hat": {
+      description: ["Hat featuring the Digital Guts design.", "One size."],
+      care: "headwear"
+    },
+    "Cuffed Beanie": {
+      description: ["Cuffed beanie featuring the Digital Guts design.", "One size."],
+      care: "headwear"
+    },
+    "Digital Guts Logo Socks": {
+      description: ["Socks featuring the Digital Guts logo."],
+      care: "socks"
+    },
+    "Digital Guts Sticker": {
+      description: ["Digital Guts sticker, available in several sizes."],
+      care: "sticker"
+    },
+    "Digital Guts Logo Sticker": {
+      description: ["Digital Guts logo sticker, available in several sizes."],
+      care: "sticker"
+    },
+    "Dog Poster": {
+      description: ["Poster featuring the Digital Guts dog artwork, available in several sizes."],
+      care: "poster"
+    },
+    "Peeve The World Flag": {
+      description: ["Flag featuring the Peeve The World design."],
+      care: "flag"
+    },
+    "Digital Guts Teddy bear with a t-shirt": {
+      description: ["Teddy bear dressed in a Digital Guts t-shirt."],
+      care: "plush"
+    }
+  }
+};

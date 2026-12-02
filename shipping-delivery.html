@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shipping and Delivery — Digital Guts</title>
+<link rel="canonical" href="https://digitalguts.org/shipping-delivery.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/support.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/">Digital Guts</a>
+  <nav class="nav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/#merch">Merch</a>
+  </nav>
+  <h1>Shipping and Delivery</h1>
+
+
+  <h2>Free shipping worldwide</h2>
+  <p>We cover the cost of shipping on every order, to anywhere we can deliver.</p>
+  <h2>Production and delivery times</h2>
+  <p>Each item is made after you place your order, so there is a production period before it ships. Production time depends on the product, and delivery time depends on your location and the shipping method. Exact times can vary, especially during busy periods.</p>
+  <h2>Tracking</h2>
+  <p>When your order ships, we'll email you tracking information. See <a href="/tracking.html">Tracking Order</a> for details.</p>
+  <h2>Multiple items</h2>
+  <p>Items in one order may be made in different places and arrive in separate packages on different days.</p>
+  <h2>Customs, duties and taxes</h2>
+  <p>International orders may be charged import duties, taxes or customs fees by the destination country. These are set by local authorities and are the recipient's responsibility.</p>
+  <h2>Shipping address</h2>
+  <p>Please double-check your address at checkout. If you spot a mistake, contact us right away at <span data-dg-email></span>. Once an order is in production we can't change the address, and we can't re-send orders that were delivered to an incorrect address entered at checkout.</p>
+  <h2>Lost or delayed packages</h2>
+  <p>If your tracking hasn't updated for a long time or your package never arrives, contact us with your order number and we'll look into it. See <a href="/return-refund.html">Return and Refund</a> for how we handle problems with orders.</p>
+
+
+  <footer class="footer">
+    <div><h3>Support</h3>
+      <a href="/tracking.html">Tracking Order</a>
+      <a href="/shipping-delivery.html">Shipping and Delivery</a>
+      <a href="/return-refund.html">Return and Refund</a></div>
+    <div><h3>Info</h3>
+      <a href="/about.html">About</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms and Conditions</a></div>
+    <div><h3>Contact</h3><span data-dg-email></span></div>
+  </footer>
+  <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
+
+</main>
+
+<script src="/store-config.js"></script>
+<script>
+(function () {
+  var s = window.DG_STORE || {}, e = s.supportEmail;
+  document.querySelectorAll('[data-dg-email]').forEach(function (n) {
+    if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
+    else { n.textContent = 'Contact email coming soon'; }
+  });
+})();
+</script>
+
+</body>
+</html>

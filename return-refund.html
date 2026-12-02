@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Return and Refund — Digital Guts</title>
+<link rel="canonical" href="https://digitalguts.org/return-refund.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/support.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/">Digital Guts</a>
+  <nav class="nav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/#merch">Merch</a>
+  </nav>
+  <h1>Return and Refund</h1>
+
+
+  <p>Each item is made specifically for your order, so our returns work a little differently from a regular store. Every return or refund request is reviewed by us personally before anything is approved. Refunds are never issued automatically.</p>
+  <h2>What we can help with</h2>
+  <p>Contact us within 30 days of delivery if your order:</p>
+  <ul>
+    <li>arrives damaged or defective,</li>
+    <li>has a printing error, or</li>
+    <li>isn't what you ordered (wrong item, size or color).</li>
+  </ul>
+  <p>If your package is lost in transit, contact us too and we'll look into it.</p>
+  <h2>What we can't accept</h2>
+  <p>We can't accept returns or exchanges for ordering the wrong size, change of mind, or minor color differences caused by your screen. Please check the size options and photos before you order. We also can't re-send orders delivered to an incorrect address entered at checkout.</p>
+  <h2>How to make a request</h2>
+  <p>Email us at <span data-dg-email></span> with:</p>
+  <ul>
+    <li>your order number,</li>
+    <li>the email you used at checkout,</li>
+    <li>a short description of the problem, and</li>
+    <li>clear photos showing the issue (for damaged or misprinted items).</li>
+  </ul>
+  <h2>What happens next</h2>
+  <p>We'll review your request and reply by email. If it's approved, we'll send a replacement or refund your original payment method. Depending on your bank, a refund can take about 5 to 10 business days to appear.</p>
+  <h2>Cancelling an order</h2>
+  <p>Contact us as soon as possible. Once an order has gone into production it can't be cancelled.</p>
+  <p>Nothing on this page affects your legal rights as a consumer.</p>
+
+
+  <footer class="footer">
+    <div><h3>Support</h3>
+      <a href="/tracking.html">Tracking Order</a>
+      <a href="/shipping-delivery.html">Shipping and Delivery</a>
+      <a href="/return-refund.html">Return and Refund</a></div>
+    <div><h3>Info</h3>
+      <a href="/about.html">About</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms and Conditions</a></div>
+    <div><h3>Contact</h3><span data-dg-email></span></div>
+  </footer>
+  <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
+
+</main>
+
+<script src="/store-config.js"></script>
+<script>
+(function () {
+  var s = window.DG_STORE || {}, e = s.supportEmail;
+  document.querySelectorAll('[data-dg-email]').forEach(function (n) {
+    if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
+    else { n.textContent = 'Contact email coming soon'; }
+  });
+})();
+</script>
+
+</body>
+</html>

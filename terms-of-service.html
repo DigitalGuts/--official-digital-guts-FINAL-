@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms and Conditions — Digital Guts</title>
+<link rel="canonical" href="https://digitalguts.org/terms-of-service.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/support.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/">Digital Guts</a>
+  <nav class="nav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/#merch">Merch</a>
+  </nav>
+  <h1>Terms and Conditions</h1>
+  <p class="updated">Last updated December 1, 2026</p>
+
+  <p>By using digitalguts.org and buying from this store, you agree to these terms.</p>
+  <h2>Products and pricing</h2>
+  <p>Prices are shown in US dollars. We try to display colors and designs accurately, but they may look slightly different on your screen or in print. We may correct pricing or product errors, and we may update or remove products at any time.</p>
+  <h2>Orders and payment</h2>
+  <p>Payments are processed securely by Stripe. Your order is confirmed when payment succeeds and you receive a confirmation email. We may refuse or cancel an order, for example if we suspect fraud or an item can't be produced, and if we do we'll refund you.</p>
+  <h2>Shipping, returns and refunds</h2>
+  <p>See <a href="/shipping-delivery.html">Shipping and Delivery</a> and <a href="/return-refund.html">Return and Refund</a>. These pages are part of these terms.</p>
+  <h2>Intellectual property</h2>
+  <p>All music, artwork, designs, logos and other content on this site belong to Digital Guts. You may not copy, reproduce or use them without permission, apart from sharing links to the site.</p>
+  <h2>Disclaimer and limits on liability</h2>
+  <p>The site and store are provided as is. To the fullest extent allowed by law, Digital Guts isn't liable for indirect or consequential losses arising from your use of the site or products. Nothing here limits rights you have under the law that can't be waived.</p>
+  <h2>Third-party links</h2>
+  <p>The site links to services such as Spotify, Apple Music, SoundCloud, YouTube and Instagram. We aren't responsible for their content or policies.</p>
+  <h2>Changes</h2>
+  <p>We may update these terms from time to time. Continuing to use the site means you accept the updated terms.</p>
+  <h2>Contact</h2>
+  <p>Questions about these terms: <span data-dg-email></span></p>
+
+
+  <footer class="footer">
+    <div><h3>Support</h3>
+      <a href="/tracking.html">Tracking Order</a>
+      <a href="/shipping-delivery.html">Shipping and Delivery</a>
+      <a href="/return-refund.html">Return and Refund</a></div>
+    <div><h3>Info</h3>
+      <a href="/about.html">About</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms and Conditions</a></div>
+    <div><h3>Contact</h3><span data-dg-email></span></div>
+  </footer>
+  <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
+
+</main>
+
+<script src="/store-config.js"></script>
+<script>
+(function () {
+  var s = window.DG_STORE || {}, e = s.supportEmail;
+  document.querySelectorAll('[data-dg-email]').forEach(function (n) {
+    if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
+    else { n.textContent = 'Contact email coming soon'; }
+  });
+})();
+</script>
+
+</body>
+</html>

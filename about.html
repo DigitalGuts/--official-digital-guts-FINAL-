@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Digital Guts</title>
+<link rel="canonical" href="https://digitalguts.org/about.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/support.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/">Digital Guts</a>
+  <nav class="nav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/#merch">Merch</a>
+  </nav>
+  <h1>About</h1>
+
+
+  <p>Digital Guts is a Michigan-born, Philadelphia-based artist who started producing music in 2021 and began officially releasing it in 2026. The name comes from the desire to put his soul, his &ldquo;guts,&rdquo; into a digital sound.</p>
+  <p>Digital Guts makes everything himself, from the beats to the vocals, taking inspiration from emo-rap, hyperpop and EDM.</p>
+  <p>This store carries official Digital Guts merchandise.</p>
+  <h2>Listen and follow</h2>
+  <ul>
+    <li><a href="https://open.spotify.com/artist/2a7MeWLhOfpZWJwJs1dx9Q" target="_blank" rel="noopener">Spotify</a></li>
+    <li><a href="https://music.apple.com/us/artist/digital-guts/1895991269" target="_blank" rel="noopener">Apple Music</a></li>
+    <li><a href="https://www.instagram.com/peevetheworld/" target="_blank" rel="noopener">Instagram</a></li>
+  </ul>
+
+
+  <footer class="footer">
+    <div><h3>Support</h3>
+      <a href="/tracking.html">Tracking Order</a>
+      <a href="/shipping-delivery.html">Shipping and Delivery</a>
+      <a href="/return-refund.html">Return and Refund</a></div>
+    <div><h3>Info</h3>
+      <a href="/about.html">About</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms and Conditions</a></div>
+    <div><h3>Contact</h3><span data-dg-email></span></div>
+  </footer>
+  <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
+
+</main>
+
+<script src="/store-config.js"></script>
+<script>
+(function () {
+  var s = window.DG_STORE || {}, e = s.supportEmail;
+  document.querySelectorAll('[data-dg-email]').forEach(function (n) {
+    if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
+    else { n.textContent = 'Contact email coming soon'; }
+  });
+})();
+</script>
+
+</body>
+</html>

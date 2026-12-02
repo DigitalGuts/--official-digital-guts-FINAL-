@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracking Order — Digital Guts</title>
+<link rel="canonical" href="https://digitalguts.org/tracking.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/support.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/">Digital Guts</a>
+  <nav class="nav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/#merch">Merch</a>
+  </nav>
+  <h1>Tracking Order</h1>
+
+
+  <p>Once your order ships, you'll receive an email with your tracking number and a link to follow your package.</p>
+  <h2>How to track your order</h2>
+  <ul>
+    <li>Open the shipping email we sent to the address you used at checkout.</li>
+    <li>Click the tracking link, or copy the tracking number into the carrier's website.</li>
+    <li>Tracking updates can take a day or so to appear after the label is created.</li>
+  </ul>
+  <h2>No tracking email yet?</h2>
+  <p>Your order may still be in production, and tracking is only sent once it ships. Check your spam or junk folder too. If you're still waiting, contact us with your order number and the email you used at checkout.</p>
+  <p>Contact: <span data-dg-email></span></p>
+  <h2>Orders with more than one item</h2>
+  <p>Items in the same order can be made in different places, so they may ship separately and arrive on different days. You'll get tracking for each package.</p>
+  <p>For delivery details, see <a href="/shipping-delivery.html">Shipping and Delivery</a>.</p>
+
+
+  <footer class="footer">
+    <div><h3>Support</h3>
+      <a href="/tracking.html">Tracking Order</a>
+      <a href="/shipping-delivery.html">Shipping and Delivery</a>
+      <a href="/return-refund.html">Return and Refund</a></div>
+    <div><h3>Info</h3>
+      <a href="/about.html">About</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms and Conditions</a></div>
+    <div><h3>Contact</h3><span data-dg-email></span></div>
+  </footer>
+  <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
+
+</main>
+
+<script src="/store-config.js"></script>
+<script>
+(function () {
+  var s = window.DG_STORE || {}, e = s.supportEmail;
+  document.querySelectorAll('[data-dg-email]').forEach(function (n) {
+    if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
+    else { n.textContent = 'Contact email coming soon'; }
+  });
+})();
+</script>
+
+</body>
+</html>
