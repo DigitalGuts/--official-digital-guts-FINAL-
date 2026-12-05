@@ -1093,6 +1093,9 @@ body.merch-mode .releases-section {
 .merch-footer a:hover, .merch-footer a:focus-visible { color: #fff; outline: none; }
 .merch-copy { margin: 22px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
 
+/* White cursor (same X shape) on the Merch tab only */
+body.merch-mode #custom-cursor { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.55); }
+
 /* Picture gallery arrows + dots */
 .merch-arrow {
   position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 52px; padding: 0; z-index: 2;
@@ -2710,5 +2713,28 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 })();
 </script>
 
+<script>
+(function () {
+  // If a picture fails to load, try once more a moment later.
+  function retry(img) {
+    if (img.hasAttribute('onerror') || img.dataset.r) return;
+    img.addEventListener('error', function () {
+      if (img.dataset.r) return;
+      img.dataset.r = '1';
+      setTimeout(function () {
+        var u = img.getAttribute('src') || '';
+        img.src = u + (u.indexOf('?') === -1 ? '?' : '&') + 'r=1';
+      }, 1500);
+    });
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) img.dispatchEvent(new Event('error'));
+  }
+  document.querySelectorAll('img').forEach(retry);
+  // Art pictures sit in a hidden tab, so load them as soon as that tab is chosen.
+  function eager() { document.querySelectorAll('#art-panel img').forEach(function (i) { i.loading = 'eager'; }); }
+  var art = document.getElementById('art-tab');
+  if (art) art.addEventListener('click', eager);
+  if (location.hash === '#art') eager();
+})();
+</script>
 </body>
 </html>
