@@ -1093,9 +1093,6 @@ body.merch-mode .releases-section {
 .merch-footer a:hover, .merch-footer a:focus-visible { color: #fff; outline: none; }
 .merch-copy { margin: 22px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
 
-/* White cursor (same X shape) on the Merch tab only */
-body.merch-mode #custom-cursor { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.55); }
-
 /* Picture gallery arrows + dots */
 .merch-arrow {
   position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 52px; padding: 0; z-index: 2;
@@ -2708,6 +2705,32 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (e.key === "ArrowRight") { e.preventDefault(); galleryCtl.go(1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); galleryCtl.go(-1); }
     }
+  });
+  // ---------- CURSOR: red, but black when it is over something red (Merch tab only) ----------
+  const cursorEl = document.getElementById("custom-cursor");
+  let cursorFrame = 0, cursorX = 0, cursorY = 0;
+  function updateCursorColor() {
+    cursorFrame = 0;
+    if (!cursorEl) return;
+    if (!document.body.classList.contains("merch-mode")) {
+      if (cursorEl.style.color) { cursorEl.style.color = ""; cursorEl.style.textShadow = ""; }
+      return;
+    }
+    let n = document.elementFromPoint(cursorX, cursorY), red = false;
+    while (n) {
+      const m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g);
+      if (m && m.length >= 3 && (m.length < 4 || parseFloat(m[3]) > 0.5)) {
+        red = +m[0] >= 200 && +m[1] <= 90 && +m[2] <= 90;
+        break;
+      }
+      n = n.parentElement;
+    }
+    cursorEl.style.color = red ? "#000" : "";
+    cursorEl.style.textShadow = red ? "0 0 8px rgba(0,0,0,.45)" : "";
+  }
+  window.addEventListener("mousemove", (e) => {
+    cursorX = e.clientX; cursorY = e.clientY;
+    if (!cursorFrame) cursorFrame = requestAnimationFrame(updateCursorColor);
   });
   saveCart();
 })();
