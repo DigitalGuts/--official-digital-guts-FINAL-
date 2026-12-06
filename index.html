@@ -988,13 +988,18 @@ body.merch-mode .releases-section {
 /* Product detail + cart overlays */
 .merch-overlay[hidden] { display: none !important; }
 .merch-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.92); overflow-y: auto; }
-.merch-panel { max-width: 980px; margin: 4vh auto; padding: 26px; background: #000; border: 1px solid var(--red); position: relative; }
+.merch-panel { max-width: 980px; margin: 4vh auto; padding: 76px 26px 26px; background: #000; border: 1px solid var(--red); position: relative; }
 .merch-close {
-  position: absolute; top: 10px; right: 12px; background: #000; border: 1px solid var(--red);
-  color: var(--red); font: 22px "Courier New", monospace; padding: 4px 12px; line-height: 1.2; z-index: 2;
+  position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; display: grid; place-items: center;
+  background: #000; border: 1px solid var(--red); color: var(--red); font: 24px/1 "Courier New", monospace;
+  padding: 0; z-index: 5; cursor: pointer;
 }
 .merch-close:hover, .merch-close:focus-visible { color: #fff; border-color: #fff; outline: none; }
 .merch-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.merch-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; margin-top: 9px; }
+.merch-thumb { padding: 0; border: 1px solid rgba(196,196,196,.3); background: #111; aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+.merch-thumb[aria-pressed="true"] { border: 2px solid var(--red); }
+.merch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .merch-big { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #101010; border: 1px solid rgba(196,196,196,.28); display: block; }
 .merch-detail h2 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.3rem); text-transform: uppercase; letter-spacing: -.02em; color: var(--red); }
 .merch-detail .merch-p { font-size: 20px; letter-spacing: .08em; margin-bottom: 14px; }
@@ -1133,7 +1138,8 @@ body.merch-mode .releases-section {
 }
 @media (max-width: 760px) {
   .merch-detail { grid-template-columns: 1fr; }
-  .merch-panel { margin: 0; min-height: 100%; padding: 18px; border: 0; }
+  .merch-panel { margin: 0; min-height: 100%; padding: 76px 18px 24px; border: 0; }
+  .merch-close { top: 16px; right: 16px; }
 }
 
 </style>
@@ -2264,12 +2270,33 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     if (typeof t !== "string") return t;
     return t.split("\u00e2\u20ac\u00b3").join("\u2033").split("\u00c3\u2014").join("\u00d7").split("\u00e2\u20ac\u00b2").join("\u2032");
   }
-  // Use the picture of YOUR design. Printful's size-specific pictures (posters, stickers) are generic blanks.
+  // Prefer the selected variant's own Printful mockup. This matters for posters:
+  // each size can have a different crop/preview and must not inherit another size's image.
+  const isImageUrl = (u) => typeof u === "string" && /^(https?:)?\/\//i.test(u);
+  function imageUrls(value) {
+    if (!value) return [];
+    if (typeof value === "string") return isImageUrl(value) ? [value] : [];
+    if (Array.isArray(value)) return value.flatMap(imageUrls);
+    if (typeof value === "object") {
+      return imageUrls(value.src || value.url || value.image_url || value.preview_url || value.mockup_url || value.image || value.thumbnail);
+    }
+    return [];
+  }
+  function variantImages(v) {
+    if (!v) return [];
+    return unique([].concat(imageUrls(v.image), imageUrls(v.mockup), imageUrls(v.mockups),
+      imageUrls(v.images), imageUrls(v.files), imageUrls(v.extraImages), imageUrls(v.preview_url)));
+  }
+  function configuredVariantImages(p, v) {
+    if (!p || !v) return [];
+    const byProduct = (STORE.variantImages || {})[p.name] || {};
+    return unique([].concat(imageUrls(byProduct[v.id]), imageUrls(byProduct[v.size]), imageUrls(byProduct["*"])));
+  }
   function pickImage(p, v, color) {
-    const ok = (u) => u && u.indexOf("/files/") !== -1;
-    if (v && ok(v.image)) return v.image;
-    const same = p.variants.find((x) => (x.color || null) === (color || null) && ok(x.image));
-    return (same && same.image) || p.thumbnail || "";
+    const selected = unique(configuredVariantImages(p, v).concat(variantImages(v)));
+    if (selected.length) return selected[0];
+    const same = p.variants.find((x) => (x.color || null) === (color || null) && variantImages(x).length);
+    return (same && variantImages(same)[0]) || imageUrls(p.images)[0] || p.thumbnail || "";
   }
   const unique = (list) => Array.from(new Set(list.filter(Boolean)));
   function sortSizes(list) {
@@ -2497,14 +2524,17 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 
     // Pictures for the current color: the main one, any extras from Printful, and any you add in store-config.js
     function galleryFor(v, color) {
-      const main = pickImage(p, v, color);
       const base = v || p.variants.find((x) => sameColor(x, color)) || p.variants[0];
-      const extra = (base && base.extraImages) || [];
       const cfg = (STORE.images || {})[p.name];
       let more = [];
       if (Array.isArray(cfg)) more = cfg;
       else if (cfg) more = (cfg["*"] || []).concat(cfg[color] || []);
-      return unique([main].concat(extra, more));
+      // Include every mockup returned by Printful for the selected variant, then
+      // configured extra gallery images. Never substitute another poster size first.
+      const selectedImages = unique(configuredVariantImages(p, base).concat(variantImages(base)));
+      const productImages = imageUrls(p.images);
+      const main = selectedImages[0] || pickImage(p, base, color);
+      return unique([main].concat(selectedImages.slice(1), productImages, more));
     }
 
     // Accordion sections (built once, kept open/closed as the shopper changes options)
@@ -2517,34 +2547,33 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       acc.dataset.init = "1";
       const open = new Set(first ? ["desc"] : Array.from(acc.querySelectorAll("details[open]")).map((d) => d.dataset.k));
       acc.textContent = "";
-      const secs = [];
-      if ((info.description || []).length) secs.push(["desc", "Description", [list(info.description)]]);
+      const sections = [];
+      const infoList = (value) => Array.isArray(value) ? value.filter(Boolean) : (value ? [String(value)] : []);
+      const description = infoList(info.description);
       const careLines = (STORE.care || {})[info.care] || [];
-      if (fabric.length || careLines.length) {
-        const body = [];
-        if (fabric.length) {
-          body.push(el("h4", { text: "Fabric details" }));
-          const bullets = fabric.filter((l) => l.bullet).map((l) => l.text);
-          fabric.filter((l) => !l.bullet).forEach((l) => body.push(el("p", { text: l.text })));
-          if (bullets.length) body.push(list(bullets));
-        }
-        if (careLines.length) { body.push(el("h4", { text: "Washing instructions" })); body.push(list(careLines)); }
-        secs.push(["care", "Materials / Care", body]);
+      const materialLines = infoList(info.materials || info.material);
+      const careBody = [];
+      if (fabric.length) {
+        fabric.filter((l) => !l.bullet).forEach((l) => careBody.push(el("p", { text: l.text })));
+        const bullets = fabric.filter((l) => l.bullet).map((l) => l.text);
+        if (bullets.length) careBody.push(list(bullets));
       }
-      const dBody = [];
-      if ((STORE.delivery || []).length) { dBody.push(el("h4", { text: "Delivery" })); STORE.delivery.forEach((t) => dBody.push(el("p", { text: t }))); }
-      if ((STORE.returns || []).length) { dBody.push(el("h4", { text: "Exchanges & Returns" })); STORE.returns.forEach((t) => dBody.push(el("p", { text: t }))); }
-      if (dBody.length) {
-        dBody.push(el("p", {}, [
-          document.createTextNode("Full details: "),
-          el("a", { href: "/shipping-delivery.html", text: "Shipping and Delivery" }),
-          document.createTextNode(" · "),
-          el("a", { href: "/return-refund.html", text: "Return and Refund" })
-        ]));
-        secs.push(["ship", "Delivery / Exchange / Returns", dBody]);
-      }
-      if ((STORE.production || []).length) secs.push(["prod", "Production", STORE.production.map((t) => el("p", { text: t }))]);
-      secs.forEach(([k, title, body]) => {
+      if (materialLines.length) careBody.push(list(materialLines));
+      if (careLines.length) careBody.push(list(careLines));
+      if (!careBody.length) careBody.push(el("p", { text: "Material and care information is being confirmed for this item. Please check the product label when it arrives." }));
+      const delivery = infoList(STORE.delivery);
+      const exchanges = infoList(STORE.exchanges || STORE.returns);
+      const returns = infoList(STORE.returns);
+      const production = infoList(info.production || STORE.production);
+      const fallbackText = (text) => [el("p", { text })];
+      sections.push(["desc", "DESCRIPTION", description.length ? [list(description)] : fallbackText("A Digital Guts design. Product-specific details will be added here when confirmed." )]);
+      sections.push(["materials", "MATERIALS", materialLines.length ? [list(materialLines)] : (fabric.length ? careBody.slice(0, fabric.length + 2) : fallbackText("Materials vary by product and size. See the manufacturer’s product specifications for the exact composition."))]);
+      sections.push(["care", "CARE", careLines.length ? [list(careLines)] : fallbackText("Follow the care instructions printed on the product label. Avoid care methods not recommended by the manufacturer." )]);
+      sections.push(["delivery", "DELIVERY", delivery.length ? delivery.map((t) => el("p", { text: t })) : fallbackText("Made to order. Delivery estimates and shipping costs are shown during checkout when available." )]);
+      sections.push(["exchange", "EXCHANGE", exchanges.length ? exchanges.map((t) => el("p", { text: t })) : fallbackText("For exchange requests, contact the store before returning an item. Eligibility depends on the item and its condition." )]);
+      sections.push(["returns", "RETURNS", returns.length ? returns.map((t) => el("p", { text: t })) : fallbackText("If there is a problem with your order, contact the store with your order number and photos of the issue so it can be reviewed." )]);
+      sections.push(["prod", "PRODUCTION", production.length ? production.map((t) => el("p", { text: t })) : fallbackText("This item is made to order after purchase. Production time is separate from shipping time." )]);
+      sections.forEach(([k, title, body]) => {
         const d = el("details", { "data-k": k }, [el("summary", { text: title }), el("div", { class: "merch-body" }, body)]);
         if (open.has(k)) d.open = true;
         acc.appendChild(d);
@@ -2591,6 +2620,14 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         });
       }
       const left = el("div", {}, [wrap]);
+      if (gallery.length > 1) {
+        const thumbs = el("div", { class: "merch-thumbs", "aria-label": "Product pictures" });
+        gallery.forEach((src, i) => thumbs.appendChild(el("button", {
+          type: "button", class: "merch-thumb", "aria-label": "Show picture " + (i + 1),
+          "aria-pressed": String(i === state.img), onclick: () => { state.img = i; render(); }
+        }, [retryImg(el("img", { src, alt: p.name + " picture " + (i + 1), loading: "lazy" }))])));
+        left.appendChild(thumbs);
+      }
       const right = el("div", {}, [
         el("h2", { text: p.name }),
         el("div", { class: "merch-p", text: priceVal })
@@ -2612,7 +2649,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         sizes.forEach((sz) => row.appendChild(el("button", {
           type: "button", class: "merch-opt", text: sz, "aria-pressed": String(sz === state.size),
           disabled: !sizeOk(sz), title: sizeOk(sz) ? null : "Out of stock",
-          onclick: () => { state.size = sz; render(); }
+          onclick: () => { state.size = sz; state.img = 0; render(); }
         })));
         right.appendChild(row);
       }
