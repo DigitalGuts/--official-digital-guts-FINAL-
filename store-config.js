@@ -22,6 +22,20 @@ window.DG_STORE = {
   /* Force a product into a category, e.g. "Some Product Name": "Hats" */
   categoryOverrides: {},
 
+  /* Products that show a FRONT picture first and a BACK picture when you click the right arrow.
+     Add pictures named like:  images/digital-guts-album-hoodie-black-front.jpg
+                               images/digital-guts-album-hoodie-black-back.jpg  */
+  frontBack: ["Digital Guts Album Hoodie", "Digital Guts Crop Top"],
+
+  /* Products where you supply your own pictures instead of Printful's.
+       "product" = one picture:      images/digital-guts-sticker.jpg
+       "size"    = one per size:     images/dog-poster-5x7.jpg, images/dog-poster-8-27x11-69.jpg ...
+       "color"   = one per color:    images/<product>-<color>.jpg                                      */
+  customPictures: {
+    "Digital Guts Sticker": "product",
+    "Dog Poster": "size"
+  },
+
   /* Extra pictures for a product (like the back of a shirt). Upload the picture
      to your images folder on GitHub, then list it here. Shoppers click the
      arrows to flip through. Example:
