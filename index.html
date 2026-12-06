@@ -2352,6 +2352,45 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     return img;
   }
   let galleryCtl = null;
+  let currentDetail = null;
+  // Pictures you upload to the images folder: <product>-<color>-front.jpg and <product>-<color>-back.jpg
+  const imgCache = {};
+  const imgWaiters = {};
+  const slugify = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const sideUrl = (p, color, side) => "images/" + slugify(p.name) + (color ? "-" + slugify(color) : "") + "-" + side + ".jpg";
+  // Products that show a front picture first and a back picture with an arrow (editable in store-config.js)
+  const FRONT_BACK = (STORE.frontBack || ["Digital Guts Album Hoodie", "Digital Guts Crop Top"]).map((n) => n.toLowerCase());
+  const hasSides = (p) => FRONT_BACK.indexOf(p.name.toLowerCase()) !== -1;
+  // Products where you supply your own pictures: "product" = one picture, "size" = one per size, "color" = one per color
+  const CUSTOM = STORE.customPictures || { "Digital Guts Sticker": "product", "Dog Poster": "size" };
+  const sizeSlug = (t) => slugify(String(t || "").toLowerCase().replace(/\u00d7/g, "x").replace(/[\u2033\u2032"']/g, ""));
+  function customUrl(p, v) {
+    const mode = CUSTOM[p.name];
+    if (!mode) return null;
+    const base = "images/" + slugify(p.name);
+    if (mode === "product") return base + ".jpg";
+    if (!v) return null;
+    if (mode === "size") return v.size ? base + "-" + sizeSlug(v.size) + ".jpg" : null;
+    if (mode === "color") return v.color ? base + "-" + slugify(v.color) + ".jpg" : null;
+    return null;
+  }
+  // The best picture we have for a color or size: your own pictures first, then Printful's.
+  function bestImage(p, v, color) {
+    if (hasSides(p)) { const fu = sideUrl(p, color, "front"); if (imgCache[fu] === true) return fu; }
+    const cu = customUrl(p, v); if (cu && imgCache[cu] === true) return cu;
+    return pickImage(p, v, color);
+  }
+  // Checks (once) whether a picture exists. cb runs only when it turns out to exist.
+  function probeImg(url, cb) {
+    if (imgCache[url] === true || imgCache[url] === false) return;
+    if (imgCache[url] === null) { if (cb) imgWaiters[url].push(cb); return; }
+    imgCache[url] = null;
+    imgWaiters[url] = cb ? [cb] : [];
+    const im = new Image();
+    im.onload = () => { imgCache[url] = true; imgWaiters[url].forEach((f) => f()); };
+    im.onerror = () => { imgCache[url] = false; };
+    im.src = url;
+  }
   let loaded = false;
   async function load() {
     if (loaded) return;
@@ -2431,13 +2470,25 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       // If the first option is sold out, show a color/size you CAN order instead.
       const imgSrc = oos ? (p.thumbnail || pickImage(p, p.variants[0], p.variants[0].color))
                          : pickImage(p, avail[0], avail[0].color);
+      let cardSrc = imgSrc;
       const img = retryImg(el("img", { src: imgSrc, alt: p.name, loading: "lazy", decoding: "async" }));
+      if (!oos && CUSTOM[p.name] === "product") {
+        const cu = customUrl(p, avail[0]);
+        if (imgCache[cu] === true) { cardSrc = cu; img.src = cu; }
+        else probeImg(cu, () => { cardSrc = cu; img.src = cu; });
+      }
+      if (!oos && hasSides(p)) {
+        const fu = sideUrl(p, avail[0].color, "front");
+        if (imgCache[fu] === true) { cardSrc = fu; img.src = fu; }
+        else probeImg(fu, () => { cardSrc = fu; img.src = fu; });
+      }
       const box = el("div", { class: "merch-img" }, [img, oos ? el("div", { class: "merch-oos-tag", text: "Out of stock" }) : null]);
       const kids = [box, el("div", { class: "merch-name", text: p.name }), el("div", { class: "merch-price", text: priceText })];
 
       const colors = unique(p.variants.map((v) => v.color));
       if (colors.length > 1) {
         const sw = el("div", { class: "merch-swatches" });
+        let hoverColor = null;
         colors.forEach((c) => {
           const ok = p.variants.some((v) => v.color === c && !isOos(v));
           sw.appendChild(el("span", {
@@ -2450,8 +2501,14 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           if (!c) return;
           const v = p.variants.find((x) => x.color === c && !isOos(x)) || p.variants.find((x) => x.color === c);
           img.src = pickImage(p, v, c);
+          if (hasSides(p)) {
+            const fu = sideUrl(p, c, "front");
+            if (imgCache[fu] === true) img.src = fu;
+            else probeImg(fu, () => { if (hoverColor === c) img.src = fu; });
+          }
+          hoverColor = c;
         });
-        sw.addEventListener("mouseleave", () => { img.src = imgSrc; });
+        sw.addEventListener("mouseleave", () => { hoverColor = null; img.src = cardSrc; });
         kids.push(sw);
       }
       grid.appendChild(el("button", {
@@ -2493,6 +2550,13 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const allOos = !p.variants.some((v) => !isOos(v));
     const start = (preferred && colors.includes(preferred) && colorOk(preferred)) ? preferred : (colors.find(colorOk) || colors[0] || null);
     const state = { color: start, size: null, qty: 1, img: 0 };
+    const detailToken = {};
+    currentDetail = detailToken;
+
+    // Hoodies and shirts use your own front and back pictures when they exist in the images folder,
+    // for example images/digital-guts-album-hoodie-black-front.jpg and ...-black-back.jpg
+    const wantsSides = hasSides(p);
+    const rerender = () => { if (currentDetail === detailToken && !$("merch-detail-overlay").hidden) render(); };
     const ofColor = () => p.variants.filter((v) => sameColor(v, state.color));
     const sizesForColor = () => sortSizes(unique(ofColor().map((v) => v.size)));
     const sizeOk = (s) => ofColor().some((v) => (v.size || null) === (s || null) && !isOos(v));
@@ -2500,13 +2564,27 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 
     // Pictures for the current color: the main one, any extras from Printful, and any you add in store-config.js
     function galleryFor(v, color) {
-      const main = pickImage(p, v, color);
+      let main = pickImage(p, v, color);
+      if (wantsSides) {
+        const fu = sideUrl(p, color, "front");
+        probeImg(fu, rerender);
+        if (imgCache[fu] === true) main = fu;
+      }
+      if (CUSTOM[p.name]) {
+        const cu = customUrl(p, v || (CUSTOM[p.name] === "product" ? p.variants[0] : null));
+        if (cu) { probeImg(cu, rerender); if (imgCache[cu] === true) main = cu; }
+      }
       const base = v || p.variants.find((x) => sameColor(x, color)) || p.variants[0];
       const extra = (base && base.extraImages) || [];
       const cfg = (STORE.images || {})[p.name];
       let more = [];
       if (Array.isArray(cfg)) more = cfg;
       else if (cfg) more = (cfg["*"] || []).concat(cfg[color] || []);
+      if (wantsSides) {
+        const bu = sideUrl(p, color, "back");
+        probeImg(bu, rerender);
+        if (imgCache[bu] === true) more = more.concat([bu]);
+      }
       return unique([main].concat(extra, more));
     }
 
@@ -2616,7 +2694,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const cur = p.variants[0] && p.variants[0].currency;
       const priceVal = v ? money(v.price, v.currency) : (p.minPrice === p.maxPrice ? money(p.minPrice, cur) : "From " + money(p.minPrice, cur));
       const msg = el("div", { class: "merch-msg", role: "status" });
-      const go = (d) => { state.img = (state.img + d + gallery.length) % gallery.length; render(); };
+      const go = (d) => { const n = state.img + d; if (n < 0 || n >= gallery.length) return; state.img = n; render(); };
       galleryCtl = gallery.length > 1 ? { go } : null;
 
       const wrap = el("div", { class: "merch-bigwrap" + (allOos ? " is-oos" : "") }, [
@@ -2624,8 +2702,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         allOos ? el("div", { class: "merch-oos-tag", text: "Out of stock" }) : null
       ]);
       if (gallery.length > 1) {
-        wrap.appendChild(el("button", { type: "button", class: "merch-arrow merch-prev", "aria-label": "Previous picture", text: "‹", onclick: () => go(-1) }));
-        wrap.appendChild(el("button", { type: "button", class: "merch-arrow merch-next", "aria-label": "Next picture", text: "›", onclick: () => go(1) }));
+        if (state.img > 0) wrap.appendChild(el("button", { type: "button", class: "merch-arrow merch-prev", "aria-label": "Previous picture", text: "‹", onclick: () => go(-1) }));
+        if (state.img < gallery.length - 1) wrap.appendChild(el("button", { type: "button", class: "merch-arrow merch-next", "aria-label": "Next picture", text: "›", onclick: () => go(1) }));
         const dots = el("div", { class: "merch-dots" });
         gallery.forEach((_, i) => dots.appendChild(el("button", {
           type: "button", class: "merch-dot", "aria-label": "Picture " + (i + 1), "aria-current": String(i === state.img),
@@ -2698,7 +2776,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     if (existing) existing.qty = Math.min(10, existing.qty + qty);
     else cart.push({
       variantId: variant.id, productName: p.name, color: variant.color, size: variant.size,
-      price: parseFloat(variant.price), currency: variant.currency, image: pickImage(p, variant, variant.color), qty
+      price: parseFloat(variant.price), currency: variant.currency, image: bestImage(p, variant, variant.color), qty
     });
     saveCart();
   }
