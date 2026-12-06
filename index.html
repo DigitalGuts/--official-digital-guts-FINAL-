@@ -1183,7 +1183,7 @@ body.merch-mode .releases-section {
           </div>
         </div>
         <div>
-          <img tabindex="0" class="release-cover" src="images/three-definitions-of-love.jpg" onerror="this.onerror=null;this.src='https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2e/26/aa/2e26aab4-8f19-7237-dbeb-b803ec3702e2/artwork.jpg/600x600bf-60.jpg'" alt="Three Definitions of Love artwork" fetchpriority="high">
+          <img tabindex="0" class="release-cover" src="images/three-definitions-of-love.jpg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='three-definitions-of-love.jpg'}else{this.onerror=null;this.src='https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2e/26/aa/2e26aab4-8f19-7237-dbeb-b803ec3702e2/artwork.jpg/600x600bf-60.jpg'}" alt="Three Definitions of Love artwork" fetchpriority="high">
         </div>
       </article>
       <!-- FLIES -->
@@ -2355,6 +2355,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   let currentDetail = null;
   // Pictures you upload to the images folder: <product>-<color>-front.jpg and <product>-<color>-back.jpg
   const imgCache = {};
+  const imgFound = {};
+  const found = (u) => imgFound[u] || u;
   const imgWaiters = {};
   const slugify = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const sideUrl = (p, color, side) => "images/" + slugify(p.name) + (color ? "-" + slugify(color) : "") + "-" + side + ".jpg";
@@ -2376,8 +2378,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
   // The best picture we have for a color or size: your own pictures first, then Printful's.
   function bestImage(p, v, color) {
-    if (hasSides(p)) { const fu = sideUrl(p, color, "front"); if (imgCache[fu] === true) return fu; }
-    const cu = customUrl(p, v); if (cu && imgCache[cu] === true) return cu;
+    if (hasSides(p)) { const fu = sideUrl(p, color, "front"); if (imgCache[fu] === true) return found(fu); }
+    const cu = customUrl(p, v); if (cu && imgCache[cu] === true) return found(cu);
     return pickImage(p, v, color);
   }
   // Checks (once) whether a picture exists. cb runs only when it turns out to exist.
@@ -2386,10 +2388,14 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     if (imgCache[url] === null) { if (cb) imgWaiters[url].push(cb); return; }
     imgCache[url] = null;
     imgWaiters[url] = cb ? [cb] : [];
-    const im = new Image();
-    im.onload = () => { imgCache[url] = true; imgWaiters[url].forEach((f) => f()); };
-    im.onerror = () => { imgCache[url] = false; };
-    im.src = url;
+    // Look in the images folder first, then in the main folder.
+    const tryLoad = (src, onFail) => {
+      const im = new Image();
+      im.onload = () => { imgFound[url] = src; imgCache[url] = true; imgWaiters[url].forEach((f) => f()); };
+      im.onerror = onFail;
+      im.src = src;
+    };
+    tryLoad(url, () => tryLoad(url.replace(/^images\//, ""), () => { imgCache[url] = false; }));
   }
   let loaded = false;
   async function load() {
@@ -2474,13 +2480,13 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const img = retryImg(el("img", { src: imgSrc, alt: p.name, loading: "lazy", decoding: "async" }));
       if (!oos && CUSTOM[p.name] === "product") {
         const cu = customUrl(p, avail[0]);
-        if (imgCache[cu] === true) { cardSrc = cu; img.src = cu; }
-        else probeImg(cu, () => { cardSrc = cu; img.src = cu; });
+        if (imgCache[cu] === true) { cardSrc = found(cu); img.src = cardSrc; }
+        else probeImg(cu, () => { cardSrc = found(cu); img.src = cardSrc; });
       }
       if (!oos && hasSides(p)) {
         const fu = sideUrl(p, avail[0].color, "front");
-        if (imgCache[fu] === true) { cardSrc = fu; img.src = fu; }
-        else probeImg(fu, () => { cardSrc = fu; img.src = fu; });
+        if (imgCache[fu] === true) { cardSrc = found(fu); img.src = cardSrc; }
+        else probeImg(fu, () => { cardSrc = found(fu); img.src = cardSrc; });
       }
       const box = el("div", { class: "merch-img" }, [img, oos ? el("div", { class: "merch-oos-tag", text: "Out of stock" }) : null]);
       const kids = [box, el("div", { class: "merch-name", text: p.name }), el("div", { class: "merch-price", text: priceText })];
@@ -2503,8 +2509,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           img.src = pickImage(p, v, c);
           if (hasSides(p)) {
             const fu = sideUrl(p, c, "front");
-            if (imgCache[fu] === true) img.src = fu;
-            else probeImg(fu, () => { if (hoverColor === c) img.src = fu; });
+            if (imgCache[fu] === true) img.src = found(fu);
+            else probeImg(fu, () => { if (hoverColor === c) img.src = found(fu); });
           }
           hoverColor = c;
         });
@@ -2568,11 +2574,11 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (wantsSides) {
         const fu = sideUrl(p, color, "front");
         probeImg(fu, rerender);
-        if (imgCache[fu] === true) main = fu;
+        if (imgCache[fu] === true) main = found(fu);
       }
       if (CUSTOM[p.name]) {
         const cu = customUrl(p, v || (CUSTOM[p.name] === "product" ? p.variants[0] : null));
-        if (cu) { probeImg(cu, rerender); if (imgCache[cu] === true) main = cu; }
+        if (cu) { probeImg(cu, rerender); if (imgCache[cu] === true) main = found(cu); }
       }
       const base = v || p.variants.find((x) => sameColor(x, color)) || p.variants[0];
       const extra = (base && base.extraImages) || [];
@@ -2583,7 +2589,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (wantsSides) {
         const bu = sideUrl(p, color, "back");
         probeImg(bu, rerender);
-        if (imgCache[bu] === true) more = more.concat([bu]);
+        if (imgCache[bu] === true) more = more.concat([found(bu)]);
       }
       return unique([main].concat(extra, more));
     }
