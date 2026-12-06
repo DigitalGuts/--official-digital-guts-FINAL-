@@ -988,7 +988,9 @@ body.merch-mode .releases-section {
 /* Product detail + cart overlays */
 .merch-overlay[hidden] { display: none !important; }
 .merch-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.92); overflow-y: auto; }
-.merch-panel { max-width: 980px; margin: 4vh auto; padding: 26px; background: #000; border: 1px solid var(--red); position: relative; }
+.merch-panel { max-width: 980px; margin: 4vh auto; padding: 76px 26px 26px; background: #000; border: 1px solid var(--red); position: relative; }
+/* Keep the close control in a dedicated top-right area, clear of all product text. */
+#merch-close-detail { top: 16px; right: 16px; z-index: 5; min-width: 42px; min-height: 42px; display: grid; place-items: center; padding: 2px 10px; }
 .merch-close {
   position: absolute; top: 10px; right: 12px; background: #000; border: 1px solid var(--red);
   color: var(--red); font: 22px "Courier New", monospace; padding: 4px 12px; line-height: 1.2; z-index: 2;
@@ -1133,7 +1135,8 @@ body.merch-mode .releases-section {
 }
 @media (max-width: 760px) {
   .merch-detail { grid-template-columns: 1fr; }
-  .merch-panel { margin: 0; min-height: 100%; padding: 18px; border: 0; }
+  .merch-panel { margin: 0; min-height: 100%; padding: 76px 18px 18px; border: 0; }
+  #merch-close-detail { top: 16px; right: 18px; }
 }
 
 </style>
@@ -2507,8 +2510,52 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       return unique([main].concat(extra, more));
     }
 
-    // Accordion sections (built once, kept open/closed as the shopper changes options)
+    // Product information: use product-specific Store config when supplied, and safe
+    // category-aware defaults for every other product so no information section is missing.
     const info = (STORE.products || {})[p.name] || {};
+    const productText = (p.name || "This product").toLowerCase();
+    const isPoster = /poster|print|wall art|canvas/.test(productText);
+    const isSticker = /sticker|decal/.test(productText);
+    const isHoodie = /hoodie|sweatshirt|crewneck|pullover/.test(productText);
+    const isShirt = /shirt|tee|crop top|tank/.test(productText);
+    const isHat = /hat|cap|beanie/.test(productText);
+    const isShorts = /shorts|pants|jogger/.test(productText);
+    const isSocks = /sock/.test(productText);
+    const isFlag = /flag|tapestry/.test(productText);
+    const isPlush = /teddy|plush/.test(productText);
+    const defaultDescription = isPoster
+      ? [p.name + " featuring the Digital Guts artwork.", "Available in the size options shown above."]
+      : isSticker
+      ? [p.name + " featuring Digital Guts artwork.", "Choose an available size from the options above."]
+      : isHoodie
+      ? [p.name + " featuring the Digital Guts design.", "A comfortable hooded layer for everyday wear."]
+      : isShirt
+      ? [p.name + " featuring the Digital Guts design.", "Please check the available size and color options above."]
+      : isHat
+      ? [p.name + " featuring the Digital Guts design.", "Choose an available color and size, if offered, above."]
+      : isShorts
+      ? [p.name + " featuring the Digital Guts design.", "Please check the available size and color options above."]
+      : isSocks
+      ? [p.name + " featuring the Digital Guts design."]
+      : isFlag
+      ? [p.name + " featuring Digital Guts artwork.", "Made for displaying your design."]
+      : isPlush
+      ? [p.name + " featuring the Digital Guts design."]
+      : [p.name + " featuring Digital Guts artwork."];
+    const defaultCare = isPoster || isSticker || isFlag
+      ? ["Handle carefully to protect the printed surface.", "Keep dry and avoid prolonged direct sunlight.", "Do not scrub or use abrasive cleaners on the printed design."]
+      : isPlush
+      ? ["Spot clean gently with a damp cloth.", "Allow to air dry completely.", "Do not bleach or iron the printed design."]
+      : ["Machine wash cold, inside out, on a gentle cycle with similar colors.", "Do not bleach. Tumble dry low or hang dry.", "Do not iron or dry clean the print."];
+    const defaultDelivery = [
+      "Shipping cost is calculated at checkout based on your location and the items in your order, and you'll see the total before you pay.",
+      "Your order ships to the address you enter at checkout. Delivery times depend on the item and your location, and tracking information is sent by email once your order ships. Import duties or taxes may apply to international orders."
+    ];
+    const defaultReturns = [
+      "If your item arrives damaged, defective, misprinted or isn't what you ordered, contact us within 30 days of delivery with your order number and photos, and we'll review your request.",
+      "We can't accept returns or exchanges for size or change of mind. Please check the size options carefully before ordering."
+    ];
+    const defaultProduction = ["Printed and finished by our fulfillment partner. Where an item is made depends on the item and your delivery address."];
     const acc = el("div", { class: "merch-acc" });
     let fabric = [];
     const list = (lines) => el("ul", {}, lines.map((t) => el("li", { text: t })));
@@ -2517,35 +2564,38 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       acc.dataset.init = "1";
       const open = new Set(first ? ["desc"] : Array.from(acc.querySelectorAll("details[open]")).map((d) => d.dataset.k));
       acc.textContent = "";
-      const secs = [];
-      if ((info.description || []).length) secs.push(["desc", "Description", [list(info.description)]]);
-      const careLines = (STORE.care || {})[info.care] || [];
-      if (fabric.length || careLines.length) {
-        const body = [];
-        if (fabric.length) {
-          body.push(el("h4", { text: "Fabric details" }));
-          const bullets = fabric.filter((l) => l.bullet).map((l) => l.text);
-          fabric.filter((l) => !l.bullet).forEach((l) => body.push(el("p", { text: l.text })));
-          if (bullets.length) body.push(list(bullets));
-        }
-        if (careLines.length) { body.push(el("h4", { text: "Washing instructions" })); body.push(list(careLines)); }
-        secs.push(["care", "Materials / Care", body]);
+      const description = Array.isArray(info.description) && info.description.length ? info.description : defaultDescription;
+      const secs = [["desc", "Description", [list(description)]]];
+
+      const careLines = (STORE.care || {})[info.care] || defaultCare;
+      const body = [];
+      if (fabric.length) {
+        body.push(el("h4", { text: "Product details" }));
+        const bullets = fabric.filter((l) => l.bullet).map((l) => l.text);
+        fabric.filter((l) => !l.bullet).forEach((l) => body.push(el("p", { text: l.text })));
+        if (bullets.length) body.push(list(bullets));
       }
+      body.push(el("h4", { text: "Washing / care instructions" }));
+      body.push(list(careLines));
+      secs.push(["care", "Materials / Care", body]);
+
       const dBody = [];
-      if ((STORE.delivery || []).length) { dBody.push(el("h4", { text: "Delivery" })); STORE.delivery.forEach((t) => dBody.push(el("p", { text: t }))); }
-      if ((STORE.returns || []).length) { dBody.push(el("h4", { text: "Exchanges & Returns" })); STORE.returns.forEach((t) => dBody.push(el("p", { text: t }))); }
-      if (dBody.length) {
-        dBody.push(el("p", {}, [
-          document.createTextNode("Full details: "),
-          el("a", { href: "/shipping-delivery.html", text: "Shipping and Delivery" }),
-          document.createTextNode(" · "),
-          el("a", { href: "/return-refund.html", text: "Return and Refund" })
-        ]));
-        secs.push(["ship", "Delivery / Exchange / Returns", dBody]);
-      }
-      if ((STORE.production || []).length) secs.push(["prod", "Production", STORE.production.map((t) => el("p", { text: t }))]);
-      secs.forEach(([k, title, body]) => {
-        const d = el("details", { "data-k": k }, [el("summary", { text: title }), el("div", { class: "merch-body" }, body)]);
+      dBody.push(el("h4", { text: "Delivery" }));
+      (STORE.delivery && STORE.delivery.length ? STORE.delivery : defaultDelivery).forEach((t) => dBody.push(el("p", { text: t })));
+      dBody.push(el("h4", { text: "Exchanges & Returns" }));
+      (STORE.returns && STORE.returns.length ? STORE.returns : defaultReturns).forEach((t) => dBody.push(el("p", { text: t })));
+      dBody.push(el("p", {}, [
+        document.createTextNode("Full details: "),
+        el("a", { href: "/shipping-delivery.html", text: "Shipping and Delivery" }),
+        document.createTextNode(" · "),
+        el("a", { href: "/return-refund.html", text: "Return and Refund" })
+      ]));
+      secs.push(["ship", "Delivery / Exchange / Returns", dBody]);
+
+      const production = STORE.production && STORE.production.length ? STORE.production : defaultProduction;
+      secs.push(["prod", "Production", production.map((t) => el("p", { text: t }))]);
+      secs.forEach(([k, title, content]) => {
+        const d = el("details", { "data-k": k }, [el("summary", { text: title }), el("div", { class: "merch-body" }, content)]);
         if (open.has(k)) d.open = true;
         acc.appendChild(d);
       });
