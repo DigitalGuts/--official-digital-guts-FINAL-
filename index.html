@@ -2953,8 +2953,13 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         summary.appendChild(el("p",{class:"merch-small",text:"TEST MODE — no real charge or shipment."}));
         summary.appendChild(el("p",{class:"merch-small",text:"Shipping to: "+[recipient.address1,recipient.address2,recipient.city,recipient.state_code,recipient.zip,recipient.country_code].filter(Boolean).join(", ")}));
         data.items.forEach(item=>summary.appendChild(el("div",{class:"merch-small",text:item.qty+" × "+item.name+" — "+money(item.price*item.qty/100,"USD")})));
-        [["Products",data.subtotal],["Shipping & handling",data.shipping],["Total (USD)",data.total]].forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
-        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. Import duties or taxes may apply. No customer sales tax is charged in this test."}));
+        const adjustment = data.adjustment ?? 0;
+        if (![data.subtotal,data.shipping,adjustment,data.total].every(n=>Number.isSafeInteger(n)&&n>=0) || data.subtotal+data.shipping+adjustment!==data.total) throw new Error("Checkout totals could not be verified.");
+        const breakdown = [["Products",data.subtotal],["Shipping & handling",data.shipping]];
+        if (adjustment > 0) breakdown.push(["Destination cost adjustment",adjustment]);
+        breakdown.push(["Total (USD)",data.total]);
+        breakdown.forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
+        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply. No customer sales tax is charged in this test."}));
         const back = el("button",{type:"button",class:"merch-cart-btn",text:"Change address / cart",onclick:()=>{closeShippingCheckout();openCart();}});
         const mount=el("div",{id:"dg-stripe-mount"});
         checkoutRoot.replaceChildren(summary,back,mount);
