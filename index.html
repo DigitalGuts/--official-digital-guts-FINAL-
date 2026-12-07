@@ -2220,14 +2220,32 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     <div id="merch-cart-footer"></div>
   </aside>
 </div>
+<style>
+.dg-shipping-form { display:grid; gap:8px; max-width:620px; margin:auto; }
+.dg-shipping-form label { font-size:13px; letter-spacing:.06em; }
+.dg-shipping-form input,.dg-shipping-form select { background:#000; color:#fff; border:1px solid var(--red); border-radius:0; padding:10px; font:inherit; width:100%; }
+.dg-shipping-form input:focus,.dg-shipping-form select:focus { outline:2px solid #fff; }
+.dg-shipping-summary { padding-bottom:16px; }
+#dg-stripe-mount { margin-top:18px; background:#fff; min-height:300px; }
+#merch-checkout-overlay { z-index:10000; }
+#merch-checkout-overlay .merch-panel { max-width:760px; }
+#merch-checkout-overlay h2 { margin:0 0 18px; text-transform:uppercase; }
+</style>
+<div class="merch-overlay" id="merch-checkout-overlay" hidden role="dialog" aria-modal="true" aria-label="Shipping and test checkout">
+  <div class="merch-panel">
+    <button type="button" class="merch-close" id="merch-close-checkout" aria-label="Close checkout">×</button>
+    <h2>Shipping &amp; checkout</h2>
+    <div id="merch-shipping-content"></div>
+  </div>
+</div>
 <script src="/store-config.js"></script>
 <script>
 (() => {
   const STORE = window.DG_STORE || {};
   const API = "https://dry-leaf-094d.digitalguts15.workers.dev";
   const CART_KEY = "dg_cart_v1";
-  // Flip to true once checkout is built and tested.
-  const CHECKOUT_READY = false;
+  // This is a test-only checkout. The Worker refuses all live Stripe keys.
+  const CHECKOUT_READY = true;
   const POPULAR_ORDER = STORE.popularOrder || [];
   const CATEGORY_OVERRIDES = STORE.categoryOverrides || {};
   const CATEGORY_RULES = [
@@ -2843,11 +2861,125 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       type: "button", class: "merch-primary", text: "Checkout",
       onclick: () => {
         if (!CHECKOUT_READY) { msg.textContent = "Checkout isn't open yet. We're still testing it."; return; }
-        // Checkout gets connected in the next step.
+        openShippingCheckout();
       }
     }));
     footer.appendChild(msg);
   }
+  // ---------- SHIPPING + EMBEDDED STRIPE TEST CHECKOUT ----------
+  let checkoutGeneration = 0, stripeCheckout = null, stripeScript = null;
+  const checkoutOverlay = $("merch-checkout-overlay");
+  const checkoutRoot = $("merch-shipping-content");
+  function loadStripe() {
+    if (window.Stripe) return Promise.resolve();
+    if (!stripeScript) {
+      stripeScript = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://js.stripe.com/v3/";
+        script.onload = resolve;
+        script.onerror = () => { script.remove(); stripeScript = null; reject(new Error("Stripe could not load. Try again.")); };
+        document.head.appendChild(script);
+      });
+    }
+    return stripeScript;
+  }
+  function closeShippingCheckout() {
+    checkoutGeneration++;
+    if (stripeCheckout) { stripeCheckout.destroy(); stripeCheckout = null; }
+    checkoutOverlay.hidden = true;
+    checkoutRoot.textContent = "";
+    if ($("merch-cart-overlay").hidden && $("merch-detail-overlay").hidden) document.body.style.overflow = "";
+  }
+  function openShippingCheckout() {
+    if (!cart.length) return;
+    closeShippingCheckout();
+    const generation = ++checkoutGeneration;
+    checkoutOverlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    const form = el("form", {class:"dg-shipping-form"});
+    const controls = {};
+    function field(key,label,attrs={}) {
+      const input = el("input", {id:"dg-ship-"+key,name:key,type:"text",...attrs});
+      controls[key]=input;
+      form.appendChild(el("label",{for:input.id,text:label}));
+      form.appendChild(input);
+    }
+    form.appendChild(el("p",{class:"merch-small",text:"TEST MODE — use a sample shipping address and a Stripe test card. No real payment or order will be made."}));
+    field("name","Full name",{required:true,maxlength:100,autocomplete:"shipping name"});
+    field("email","Email",{type:"email",required:true,maxlength:254,autocomplete:"email"});
+    field("address1","Street address",{required:true,maxlength:150,autocomplete:"shipping address-line1"});
+    field("address2","Apartment / unit (optional)",{maxlength:150,autocomplete:"shipping address-line2"});
+    field("city","City",{required:true,maxlength:100,autocomplete:"shipping address-level2"});
+    const country = el("select",{id:"dg-ship-country",name:"country_code",required:true,autocomplete:"shipping country"});
+    controls.country_code=country;
+    form.appendChild(el("label",{for:country.id,text:"Country"}));
+    country.appendChild(el("option",{value:"",text:"Select a country"}));
+    const codes = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+    const regionNames = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"],{type:"region"}) : null;
+    codes.map(c=>({c,n:regionNames?regionNames.of(c):c})).sort((a,b)=>a.n.localeCompare(b.n)).forEach(({c,n})=>country.appendChild(el("option",{value:c,text:n})));
+    form.appendChild(country);
+    field("state_code","State / province (code, e.g. PA, ON, NSW)",{maxlength:50,autocomplete:"shipping address-level1"});
+    field("zip","Postal / ZIP code",{maxlength:20,autocomplete:"shipping postal-code"});
+    field("phone","Phone (optional)",{type:"tel",maxlength:40,autocomplete:"tel"});
+    function countryRules() {
+      controls.state_code.required=["US","CA","AU"].includes(country.value);
+      controls.zip.required=["US","CA","AU","GB"].includes(country.value);
+    }
+    country.addEventListener("change",countryRules);
+    const submit = el("button",{type:"submit",class:"merch-primary",text:"Calculate shipping & continue"});
+    const message = el("p",{class:"merch-msg",role:"status"});
+    form.append(submit,message);
+    checkoutRoot.appendChild(form);
+    let attemptId = null, lastPayload = "";
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled=true;
+      message.textContent="Checking current prices and shipping with Printful…";
+      const recipient = Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value.trim()]));
+      const items=cart.map(i=>({variantId:i.variantId,qty:i.qty}));
+      const payload=JSON.stringify({items,recipient});
+      if (payload!==lastPayload || !attemptId) { attemptId=crypto.randomUUID(); lastPayload=payload; }
+      try {
+        const response=await fetch(API+"/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({items,recipient,attemptId})});
+        const data=await response.json();
+        if (!response.ok) throw new Error(data.error || "Shipping could not be calculated.");
+        if (!data.test || !String(data.publishableKey).startsWith("pk_test_") || !data.clientSecret) throw new Error("Only test checkout is allowed.");
+        if (generation!==checkoutGeneration) return;
+        await loadStripe();
+        if (generation!==checkoutGeneration) return;
+        const summary = el("div",{class:"dg-shipping-summary"});
+        summary.appendChild(el("p",{class:"merch-small",text:"TEST MODE — no real charge or shipment."}));
+        summary.appendChild(el("p",{class:"merch-small",text:"Shipping to: "+[recipient.address1,recipient.address2,recipient.city,recipient.state_code,recipient.zip,recipient.country_code].filter(Boolean).join(", ")}));
+        data.items.forEach(item=>summary.appendChild(el("div",{class:"merch-small",text:item.qty+" × "+item.name+" — "+money(item.price*item.qty/100,"USD")})));
+        [["Products",data.subtotal],["Shipping & handling",data.shipping],["Total (USD)",data.total]].forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
+        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. Import duties or taxes may apply. No customer sales tax is charged in this test."}));
+        const back = el("button",{type:"button",class:"merch-cart-btn",text:"Change address / cart",onclick:()=>{closeShippingCheckout();openCart();}});
+        const mount=el("div",{id:"dg-stripe-mount"});
+        checkoutRoot.replaceChildren(summary,back,mount);
+        const stripe=window.Stripe(data.publishableKey);
+        const embedded=await stripe.initEmbeddedCheckout({clientSecret:data.clientSecret,onComplete:()=>{
+          if (generation!==checkoutGeneration) return;
+          if (stripeCheckout) { stripeCheckout.destroy(); stripeCheckout=null; }
+          checkoutRoot.replaceChildren(el("h3",{text:"Test checkout complete"}),el("p",{class:"merch-small",text:"No actual payment or shipment was made. Check your Stripe test dashboard to verify the amount and shipping line."}),el("button",{type:"button",class:"merch-primary",text:"Back to cart",onclick:()=>{closeShippingCheckout();openCart();}}));
+        }});
+        if (generation!==checkoutGeneration) { embedded.destroy(); return; }
+        stripeCheckout=embedded;
+        embedded.mount(mount);
+      } catch(e) {
+        if (generation!==checkoutGeneration) return;
+        checkoutRoot.replaceChildren(form);
+        message.textContent=e.message || "Checkout could not start. Try again.";
+        submit.disabled=false;
+        attemptId=null;
+      }
+    });
+    $("merch-close-checkout").focus();
+  }
+  $("merch-close-checkout").addEventListener("click",closeShippingCheckout);
+  checkoutOverlay.addEventListener("click",e=>{if(e.target===checkoutOverlay) closeShippingCheckout();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!checkoutOverlay.hidden){e.stopImmediatePropagation();closeShippingCheckout();}},true);
   function openCart() { renderCart(); $("merch-cart-overlay").hidden = false; document.body.style.overflow = "hidden"; }
   function closeOverlay(id) {
     $(id).hidden = true;
