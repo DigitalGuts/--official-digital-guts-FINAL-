@@ -2347,7 +2347,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     img.addEventListener("error", () => {
       if (img.dataset.r) return;
       img.dataset.r = "1";
-      setTimeout(() => { img.src = img.src + (img.src.indexOf("?") === -1 ? "?" : "&") + "r=1"; }, 1200);
+      setTimeout(() => { const u = img.getAttribute("src"); img.src = u.startsWith("images/") ? u.slice(7) : u + (u.indexOf("?") === -1 ? "?" : "&") + "r=1"; }, 1200);
     });
     return img;
   }
@@ -2361,12 +2361,12 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   const slugify = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const sideUrl = (p, color, side) => {
     // Crop top uses the exact black front/back artwork files regardless of variant labels.
-    if (p.name.toLowerCase() === "digital guts crop top") return "images/digital-guts-crop-top-black-" + side + ".jpg";
+    if (/\bcrop[\s-]+top\b/i.test(p.name)) return "images/digital-guts-crop-top-black-" + side + ".jpg";
     return "images/" + slugify(p.name) + (color ? "-" + slugify(color) : "") + "-" + side + ".jpg";
   };
   // Products that show a front picture first and a back picture with an arrow (editable in store-config.js)
   const FRONT_BACK = (STORE.frontBack || ["Digital Guts Album Hoodie", "Digital Guts Crop Top"]).map((n) => n.toLowerCase());
-  const hasSides = (p) => p.name.toLowerCase() === "digital guts crop top" || FRONT_BACK.indexOf(p.name.toLowerCase()) !== -1;
+  const hasSides = (p) => /\bcrop[\s-]+top\b/i.test(p.name) || FRONT_BACK.indexOf(p.name.toLowerCase()) !== -1;
   // Products where you supply your own pictures: "product" = one picture, "size" = one per size, "color" = one per color
   const CUSTOM = STORE.customPictures || { "Digital Guts Sticker": "product", "Dog Poster": "size" };
   const sizeSlug = (t) => slugify(String(t || "").toLowerCase().replace(/\u00d7/g, "x").replace(/[\u2033\u2032"']/g, ""));
@@ -2484,12 +2484,21 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
                          : pickImage(p, avail[0], avail[0].color);
       let cardSrc = imgSrc;
       const img = retryImg(el("img", { src: imgSrc, alt: p.name, loading: "lazy", decoding: "async" }));
-      if (!oos && (CUSTOM[p.name] === "product" || p.name.toLowerCase() === "digital guts sticker")) {
+      const dogPosterCard = /\bdog poster\b/i.test(p.name);
+      const cropTopCard = /\bcrop[\s-]+top\b/i.test(p.name);
+      const fixedCard = dogPosterCard || cropTopCard || /\bdigital guts sticker\b/i.test(p.name);
+      if (fixedCard) {
+        const u = cropTopCard ? "images/digital-guts-crop-top-black-front.jpg" : "images/digital-guts-sticker-3x3.jpg";
+        cardSrc = found(u);
+        img.src = cardSrc;
+        probeImg(u, () => { cardSrc = found(u); img.src = cardSrc; });
+      }
+      if (!fixedCard && !oos && (CUSTOM[p.name] === "product" || p.name.toLowerCase() === "digital guts sticker")) {
         const cu = customUrl(p, avail[0]);
         if (imgCache[cu] === true) { cardSrc = found(cu); img.src = cardSrc; }
         else probeImg(cu, () => { cardSrc = found(cu); img.src = cardSrc; });
       }
-      if (!oos && hasSides(p)) {
+      if (!fixedCard && !oos && hasSides(p)) {
         const fu = sideUrl(p, avail[0].color, "front");
         if (imgCache[fu] === true) { cardSrc = found(fu); img.src = cardSrc; }
         else probeImg(fu, () => { cardSrc = found(fu); img.src = cardSrc; });
@@ -2512,8 +2521,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           const c = e.target.getAttribute && e.target.getAttribute("data-color");
           if (!c) return;
           const v = p.variants.find((x) => x.color === c && !isOos(x)) || p.variants.find((x) => x.color === c);
-          img.src = pickImage(p, v, c);
-          if (hasSides(p)) {
+          img.src = fixedCard ? cardSrc : pickImage(p, v, c);
+          if (!fixedCard && hasSides(p)) {
             const fu = sideUrl(p, c, "front");
             if (imgCache[fu] === true) img.src = found(fu);
             else probeImg(fu, () => { if (hoverColor === c) img.src = found(fu); });
@@ -2576,12 +2585,12 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 
     // Pictures for the current color: the main one, any extras from Printful, and any you add in store-config.js
     function galleryFor(v, color) {
-      if (p.name.toLowerCase() === "digital guts crop top") {
+      if (/\bcrop[\s-]+top\b/i.test(p.name)) {
         const front = sideUrl(p, color, "front");
         const back = sideUrl(p, color, "back");
         probeImg(front, rerender);
         probeImg(back, rerender);
-        return [front, back];
+        return [found(front), found(back)];
       }
       if (p.name.toLowerCase() === "digital guts sticker") {
         const sticker = customUrl(p, v);
