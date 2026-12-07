@@ -2364,7 +2364,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   const FRONT_BACK = (STORE.frontBack || ["Digital Guts Album Hoodie", "Digital Guts Crop Top"]).map((n) => n.toLowerCase());
   const hasSides = (p) => FRONT_BACK.indexOf(p.name.toLowerCase()) !== -1;
   // Products where you supply your own pictures: "product" = one picture, "size" = one per size, "color" = one per color
-  const CUSTOM = STORE.customPictures || { "Digital Guts Sticker": "product", "Dog Poster": "size" };
+  const CUSTOM = STORE.customPictures || { "Digital Guts Sticker": "size", "Dog Poster": "size" };
+  const PRICE_LABELS = STORE.priceLabels || { "Digital Guts Sticker": "From $4.95 - $8.95" };
   const sizeSlug = (t) => slugify(String(t || "").toLowerCase().replace(/\u00d7/g, "x").replace(/[\u2033\u2032"']/g, ""));
   function customUrl(p, v) {
     const mode = CUSTOM[p.name];
@@ -2469,19 +2470,23 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     status.hidden = true;
     shown.forEach((p) => {
       const cur = p.variants[0] && p.variants[0].currency;
-      const priceText = p.minPrice == null ? "" :
-        (p.minPrice === p.maxPrice ? money(p.minPrice, cur) : "From " + money(p.minPrice, cur));
+      const priceText = PRICE_LABELS[p.name] || (p.minPrice == null ? "" :
+        (p.minPrice === p.maxPrice ? money(p.minPrice, cur) : "From " + money(p.minPrice, cur)));
       const avail = inStock(p);
       const oos = avail.length === 0;
       // If the first option is sold out, show a color/size you CAN order instead.
+      const posterDefault = /dog poster/i.test(p.name) ? (avail.find(v => /18\s*[″”"]?\s*[×x]\s*24\s*[″”"]?/i.test(String(v.size || ""))) || avail[0]) : null;
+      const cardVariant = posterDefault || avail[0] || p.variants[0];
       const imgSrc = oos ? (p.thumbnail || pickImage(p, p.variants[0], p.variants[0].color))
-                         : pickImage(p, avail[0], avail[0].color);
+                         : pickImage(p, cardVariant, cardVariant.color);
       let cardSrc = imgSrc;
       const img = retryImg(el("img", { src: imgSrc, alt: p.name, loading: "lazy", decoding: "async" }));
-      if (!oos && CUSTOM[p.name] === "product") {
-        const cu = customUrl(p, avail[0]);
-        if (imgCache[cu] === true) { cardSrc = found(cu); img.src = cardSrc; }
-        else probeImg(cu, () => { cardSrc = found(cu); img.src = cardSrc; });
+      if (!oos && CUSTOM[p.name]) {
+        const cu = customUrl(p, cardVariant);
+        if (cu) {
+          if (imgCache[cu] === true) { cardSrc = found(cu); img.src = cardSrc; }
+          else probeImg(cu, () => { cardSrc = found(cu); img.src = cardSrc; });
+        }
       }
       if (!oos && hasSides(p)) {
         const fu = sideUrl(p, avail[0].color, "front");
@@ -2555,7 +2560,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const colorOk = (c) => p.variants.some((v) => sameColor(v, c) && !isOos(v));
     const allOos = !p.variants.some((v) => !isOos(v));
     const start = (preferred && colors.includes(preferred) && colorOk(preferred)) ? preferred : (colors.find(colorOk) || colors[0] || null);
-    const state = { color: start, size: null, qty: 1, img: 0 };
+    const poster18x24 = /dog poster/i.test(p.name) ? p.variants.find(v => !isOos(v) && /18\s*[″”"]?\s*[×x]\s*24\s*[″”"]?/i.test(String(v.size || ""))) : null;
+    const state = { color: start, size: poster18x24 ? poster18x24.size : null, qty: 1, img: 0 };
     const detailToken = {};
     currentDetail = detailToken;
 
@@ -2572,7 +2578,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     function galleryFor(v, color) {
       let main = pickImage(p, v, color);
       if (wantsSides) {
-        const fu = sideUrl(p, color, "front");
+        const sideCfg = (STORE.frontImages || {})[p.name] || {};
+        const fu = sideCfg[color] || sideCfg["*"] || sideUrl(p, color, "front");
         probeImg(fu, rerender);
         if (imgCache[fu] === true) main = found(fu);
       }
@@ -2587,7 +2594,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (Array.isArray(cfg)) more = cfg;
       else if (cfg) more = (cfg["*"] || []).concat(cfg[color] || []);
       if (wantsSides) {
-        const bu = sideUrl(p, color, "back");
+        const sideCfg = (STORE.backImages || {})[p.name] || {};
+        const bu = sideCfg[color] || sideCfg["*"] || sideUrl(p, color, "back");
         probeImg(bu, rerender);
         if (imgCache[bu] === true) more = more.concat([found(bu)]);
       }
