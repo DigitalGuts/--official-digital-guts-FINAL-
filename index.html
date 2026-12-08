@@ -1367,7 +1367,7 @@ body.merch-mode .releases-section {
         <a href="https://music.apple.com/us/artist/digital-guts/1895991269" target="_blank" rel="noopener">Apple Music</a>
         <a href="https://on.soundcloud.com/3rWO5lE4peYsgQdjD4" target="_blank" rel="noopener">SoundCloud</a>
         <a href="https://www.youtube.com/@DigitalGuts15" target="_blank" rel="noopener">YouTube</a>
-        <a href="mailto:DigitalGuts15@gmail.com">DigitalGuts15@gmail.com</a>
+        <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a>
       </nav>
     </footer>
 
@@ -2333,10 +2333,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   // ---------- BANNER + EMAIL ----------
   if (STORE.banner) { const b = $("merch-banner"); b.textContent = STORE.banner; b.hidden = false; }
   document.querySelectorAll("#merch-panel [data-dg-email]").forEach((n) => {
-    if (STORE.supportEmail) {
-      const a = document.createElement("a"); a.href = "mailto:" + STORE.supportEmail; a.textContent = STORE.supportEmail;
-      n.textContent = ""; n.appendChild(a);
-    } else { n.textContent = "Contact email coming soon"; }
+    const a = document.createElement("a"); a.href = "mailto:digitalguts15@gmail.com"; a.textContent = "digitalguts15@gmail.com";
+    n.textContent = ""; n.appendChild(a);
   });
 
   // ---------- CART ----------
@@ -2691,7 +2689,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       "Your order ships to the address you enter at checkout. Delivery times depend on the item and your location, and tracking information is sent by email once your order ships. Import duties or taxes may apply to international orders."
     ];
     const defaultReturns = [
-      "If your item arrives damaged, defective, misprinted or isn't what you ordered, contact us within 30 days of delivery with your order number and photos, and we'll review your request.",
+      "If your item arrives damaged, defective, misprinted or isn't what you ordered, contact digitalguts15@gmail.com within 30 days of delivery with your order number and photos, and we'll review your request.",
       "We can't accept returns or exchanges for size or change of mind. Please check the size options carefully before ordering."
     ];
     const defaultProduction = ["Printed and finished by our fulfillment partner. Where an item is made depends on the item and your delivery address."];
@@ -2723,6 +2721,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       (STORE.delivery && STORE.delivery.length ? STORE.delivery : defaultDelivery).forEach((t) => dBody.push(el("p", { text: t })));
       dBody.push(el("h4", { text: "Exchanges & Returns" }));
       (STORE.returns && STORE.returns.length ? STORE.returns : defaultReturns).forEach((t) => dBody.push(el("p", { text: t })));
+      dBody.push(el("p", {}, [
+        document.createTextNode("Contact: "),
+        el("a", { href: "mailto:digitalguts15@gmail.com", text: "digitalguts15@gmail.com" })
+      ]));
       dBody.push(el("p", {}, [
         document.createTextNode("Full details: "),
         el("a", { href: "/shipping-delivery.html", text: "Shipping and Delivery" }),
@@ -2969,7 +2971,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     form.appendChild(payment);
     const submit = el("button",{type:"submit",class:"merch-primary",text:"Calculate shipping & continue"});
     const message = el("p",{class:"merch-msg",role:"status"});
-    form.append(submit,message);
+    form.append(submit,message,el("p",{class:"merch-small"},[
+      document.createTextNode("Need help? "),
+      el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
+    ]));
     checkoutRoot.appendChild(form);
     let attemptId = null, lastPayload = "";
     form.addEventListener("submit",async e=>{
@@ -3004,6 +3009,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         breakdown.push(["Total (USD)",data.total]);
         breakdown.forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
         summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply. No customer sales tax is charged in this test."}));
+        summary.appendChild(el("p",{class:"merch-small"},[
+          document.createTextNode("Need help? "),
+          el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
+        ]));
         const actions = el("div",{class:"dg-checkout-actions"},[
           el("button",{type:"button",class:"merch-cart-btn",text:"← Edit shipping / payment method",onclick:openShippingCheckout}),
           el("button",{type:"button",class:"merch-cart-btn",text:"Edit cart",onclick:()=>{closeShippingCheckout();openCart();}})
@@ -3017,7 +3026,21 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           if (generation!==checkoutGeneration) return;
           if (stripeCheckout) { stripeCheckout.destroy(); stripeCheckout=null; }
           captureCheckoutDraft=null; checkoutDraft={}; paymentPreference="card";
-          checkoutRoot.replaceChildren(el("h3",{text:"Test checkout complete"}),el("p",{class:"merch-small",text:"No actual payment or shipment was made. Check your Stripe test dashboard to verify the amount and shipping line."}),el("button",{type:"button",class:"merch-primary",text:"Back to cart",onclick:()=>{closeShippingCheckout();openCart();}}));
+          const completed = [el("h3",{text:"Test checkout complete"}),el("p",{class:"merch-small",text:"No actual payment or shipment was made."})];
+          if (/^[a-f0-9]{32}$/.test(data.orderId || "")) {
+            completed.push(el("p",{class:"merch-small",text:"Save your order number and the email entered at checkout. You will need both for tracking or a refund request."}));
+            const number=el("p",{class:"merch-small",text:data.orderId,style:"user-select:all;overflow-wrap:anywhere;font-size:16px"});
+            completed.push(number);
+            const copied=el("p",{class:"merch-small",role:"status"});
+            completed.push(el("button",{type:"button",class:"merch-cart-btn",text:"Copy order number",onclick:async()=>{
+              try {await navigator.clipboard.writeText(data.orderId);copied.textContent="Order number copied.";}
+              catch {copied.textContent="Select and copy the order number above.";}
+            }}),copied,
+              el("a",{href:"/tracking.html",class:"merch-cart-btn",style:"display:inline-block;text-decoration:none;margin:8px 8px 0 0",text:"Track order"}),
+              el("a",{href:"/return-refund.html",class:"merch-cart-btn",style:"display:inline-block;text-decoration:none;margin:8px 0 0",text:"Request refund"}));
+          } else completed.push(el("p",{class:"merch-small",text:"Order number unavailable. Contact digitalguts15@gmail.com."}));
+          completed.push(el("button",{type:"button",class:"merch-primary",text:"Back to cart",onclick:()=>{closeShippingCheckout();openCart();}}));
+          checkoutRoot.replaceChildren(...completed);
         }});
         if (generation!==checkoutGeneration) { embedded.destroy(); return; }
         stripeCheckout=embedded;
