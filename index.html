@@ -2241,7 +2241,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 #merch-checkout-overlay .merch-panel { max-width:760px; }
 #merch-checkout-overlay h2 { margin:0 0 18px; text-transform:uppercase; }
 </style>
-<div class="merch-overlay" id="merch-checkout-overlay" hidden role="dialog" aria-modal="true" aria-label="Shipping and test checkout">
+<div class="merch-overlay" id="merch-checkout-overlay" hidden role="dialog" aria-modal="true" aria-label="Shipping and checkout">
   <div class="merch-panel">
     <button type="button" class="merch-close" id="merch-close-checkout" aria-label="Close checkout">×</button>
     <h2>Shipping &amp; checkout</h2>
@@ -2254,7 +2254,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   const STORE = window.DG_STORE || {};
   const API = "https://dry-leaf-094d.digitalguts15.workers.dev";
   const CART_KEY = "dg_cart_v1";
-  // This is a test-only checkout. The Worker refuses all live Stripe keys.
+  // The Worker controls test/live mode and defaults to test.
   const CHECKOUT_READY = true;
   const POPULAR_ORDER = STORE.popularOrder || [];
   const CATEGORY_OVERRIDES = STORE.categoryOverrides || {};
@@ -2878,7 +2878,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     }));
     footer.appendChild(msg);
   }
-  // ---------- SHIPPING + EMBEDDED STRIPE TEST CHECKOUT ----------
+  // ---------- SHIPPING + EMBEDDED STRIPE CHECKOUT ----------
   let checkoutGeneration = 0, stripeCheckout = null, stripeScript = null;
   // Keep only shipping/contact information and the payment preference in page memory.
   // Never read, retain or save payment-card information from Stripe's secure iframe.
@@ -2906,12 +2906,26 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     checkoutRoot.textContent = "";
     if ($("merch-cart-overlay").hidden && $("merch-detail-overlay").hidden) document.body.style.overflow = "";
   }
-  function openShippingCheckout() {
+  async function openShippingCheckout() {
     if (!cart.length) return;
     closeShippingCheckout();
     const generation = ++checkoutGeneration;
     checkoutOverlay.hidden = false;
     document.body.style.overflow = "hidden";
+    checkoutRoot.replaceChildren(el("p",{class:"merch-small",role:"status",text:"Checking checkout availability…"}));
+    let mode;
+    try {
+      const response=await fetch(API+"/store-mode",{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok||!["test","live"].includes(data.mode))throw new Error("Checkout is temporarily closed. Please try again later.");
+      mode=data.mode;
+    }catch(e){
+      if(generation===checkoutGeneration) checkoutRoot.replaceChildren(el("p",{class:"merch-small",role:"status",text:"Checkout is temporarily unavailable. Please try again later."}));
+      return;
+    }
+    if(generation!==checkoutGeneration)return;
+    const isTest=mode==="test";
+    checkoutRoot.textContent="";
     const form = el("form", {class:"dg-shipping-form"});
     const controls = {};
     function field(key,label,attrs={}) {
@@ -2920,7 +2934,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       form.appendChild(el("label",{for:input.id,text:label}));
       form.appendChild(input);
     }
-    form.appendChild(el("p",{class:"merch-small",text:"TEST MODE — use a sample shipping address and a Stripe test card. No real payment or order will be made."}));
+    form.appendChild(el("p",{class:"merch-small",text:isTest?"TEST MODE — use a sample shipping address and a Stripe test card. No real payment or order will be made.":"Enter your actual shipping address. This checkout charges real money."}));
     field("name","Full name",{required:true,maxlength:100,autocomplete:"shipping name"});
     field("email","Email",{type:"email",required:true,maxlength:254,autocomplete:"email"});
     field("address1","Street address",{required:true,maxlength:150,autocomplete:"shipping address-line1"});
@@ -2991,15 +3005,15 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (payload!==lastPayload || !attemptId) { attemptId=crypto.randomUUID(); lastPayload=payload; }
       try {
         const response=await fetch(API+"/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({items,recipient,attemptId,paymentChoice})});
+          body:JSON.stringify({items,recipient,attemptId,paymentChoice,mode})});
         const data=await response.json();
         if (!response.ok) throw new Error(data.error || "Shipping could not be calculated.");
-        if (!data.test || !String(data.publishableKey).startsWith("pk_test_") || !data.clientSecret) throw new Error("Only test checkout is allowed.");
+        if (data.test!==isTest || !String(data.publishableKey).startsWith(isTest?"pk_test_":"pk_live_") || !data.clientSecret) throw new Error("Checkout mode changed. Close checkout and reopen it.");
         if (generation!==checkoutGeneration) return;
         await loadStripe();
         if (generation!==checkoutGeneration) return;
         const summary = el("div",{class:"dg-shipping-summary"});
-        summary.appendChild(el("p",{class:"merch-small",text:"TEST MODE — no real charge or shipment."}));
+        summary.appendChild(el("p",{class:"merch-small",text:isTest?"TEST MODE — no real charge or shipment.":"LIVE CHECKOUT — real payment and shipment."}));
         summary.appendChild(el("p",{class:"merch-small",text:"Shipping to: "+[recipient.address1,recipient.address2,recipient.city,recipient.state_code,recipient.zip,recipient.country_code].filter(Boolean).join(", ")}));
         data.items.forEach(item=>summary.appendChild(el("div",{class:"merch-small",text:item.qty+" × "+item.name+" — "+money(item.price*item.qty/100,"USD")})));
         const adjustment = data.adjustment ?? 0;
@@ -3008,7 +3022,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         if (adjustment > 0) breakdown.push(["Destination cost adjustment",adjustment]);
         breakdown.push(["Total (USD)",data.total]);
         breakdown.forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
-        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply. No customer sales tax is charged in this test."}));
+        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply."+(isTest?" No customer sales tax is charged in this test.":"")}));
         summary.appendChild(el("p",{class:"merch-small"},[
           document.createTextNode("Need help? "),
           el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
@@ -3033,7 +3047,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
               const r=await fetch(API+"/receipt",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",
                 body:JSON.stringify({orderId:data.orderId,email:recipient.email})});
               const v=await r.json();
-              if(r.ok&&v.test===true&&v.orderId===data.orderId&&v.currency==="USD"&&Array.isArray(v.items)&&
+              if(r.ok&&v.test===isTest&&v.orderId===data.orderId&&v.currency==="USD"&&Array.isArray(v.items)&&
                  v.items.length&&v.items.every(i=>Number.isSafeInteger(i.id)&&Number.isSafeInteger(i.qty)&&i.qty>0&&Number.isSafeInteger(i.price)&&i.price>0&&typeof i.name==="string")&&
                  [v.subtotal,v.shipping,v.adjustment,v.total].every(n=>Number.isSafeInteger(n)&&n>=0)&&
                  v.items.reduce((sum,i)=>sum+i.price*i.qty,0)===v.subtotal&&v.subtotal+v.shipping+v.adjustment===v.total&&v.total===data.total){
@@ -3064,15 +3078,15 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           const emailStatus=el("p",{class:"merch-small",role:"status"});
           function setEmailStatus(status){
             const messages={
-              accepted:"Test receipt accepted for delivery to digitalguts15@gmail.com.",
-              pending:"Test receipt email is being processed for digitalguts15@gmail.com.",
+              accepted:isTest?"Test receipt accepted for delivery to digitalguts15@gmail.com.":"Receipt accepted for delivery to your checkout email.",
+              pending:isTest?"Test receipt email is being processed for digitalguts15@gmail.com.":"Your receipt email is being processed.",
               not_configured:"Email delivery is not configured yet. Your receipt is shown below.",
-              manual_review:"Test receipt email requires review. Your receipt is shown below."
+              manual_review:"Receipt email requires review. Your receipt is shown below."
             };
             emailStatus.textContent=messages[status]||messages.not_configured;
           }
           setEmailStatus(receipt.emailStatus);
-          const completed=[el("h3",{text:"Thank you for your order!"}),el("p",{class:"merch-small",text:"TEST PAYMENT SUCCESSFUL — no actual charge or shipment."}),
+          const completed=[el("h3",{text:"Thank you for your order!"}),el("p",{class:"merch-small",text:isTest?"TEST PAYMENT SUCCESSFUL — no actual charge or shipment.":"PAYMENT SUCCESSFUL — your order is being processed."}),
             el("p",{class:"merch-small",text:"Save your order code for tracking and support."}),
             el("p",{class:"merch-small",text:receipt.orderId,style:"user-select:all;overflow-wrap:anywhere;font-size:16px"})];
           const copied=el("p",{class:"merch-small",role:"status"});
@@ -3099,7 +3113,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
               try{
                 const r=await fetch(API+"/receipt",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:receipt.orderId,email:recipient.email})});
                 const v=await r.json();
-                if(r.ok&&v.orderId===receipt.orderId&&v.test===true){setEmailStatus(v.emailStatus);if(v.emailStatus!=="pending")break;}
+                if(r.ok&&v.orderId===receipt.orderId&&v.test===isTest){setEmailStatus(v.emailStatus);if(v.emailStatus!=="pending")break;}
               }catch(e){}
             }
           }
