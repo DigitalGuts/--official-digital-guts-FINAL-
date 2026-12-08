@@ -2983,7 +2983,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     });
     payment.appendChild(el("p",{class:"merch-small",text:"Payment is securely handled by Stripe. Available wallets depend on your browser, device and Stripe settings."}));
     form.appendChild(payment);
-    const submit = el("button",{type:"submit",class:"merch-primary",text:"Calculate shipping & continue"});
+    const submit = el("button",{type:"submit",class:"merch-primary",text:"Calculate shipping & tax"});
     const message = el("p",{class:"merch-msg",role:"status"});
     form.append(submit,message,el("p",{class:"merch-small"},[
       document.createTextNode("Need help? "),
@@ -3017,12 +3017,13 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         summary.appendChild(el("p",{class:"merch-small",text:"Shipping to: "+[recipient.address1,recipient.address2,recipient.city,recipient.state_code,recipient.zip,recipient.country_code].filter(Boolean).join(", ")}));
         data.items.forEach(item=>summary.appendChild(el("div",{class:"merch-small",text:item.qty+" × "+item.name+" — "+money(item.price*item.qty/100,"USD")})));
         const adjustment = data.adjustment ?? 0;
-        if (![data.subtotal,data.shipping,adjustment,data.total].every(n=>Number.isSafeInteger(n)&&n>=0) || data.subtotal+data.shipping+adjustment!==data.total) throw new Error("Checkout totals could not be verified.");
+        const tax = data.tax;
+        if (![data.subtotal,data.shipping,adjustment,tax,data.total].every(n=>Number.isSafeInteger(n)&&n>=0) || data.subtotal+data.shipping+adjustment+tax!==data.total) throw new Error("Checkout totals could not be verified.");
         const breakdown = [["Products",data.subtotal],["Shipping & handling",data.shipping]];
         if (adjustment > 0) breakdown.push(["Destination cost adjustment",adjustment]);
-        breakdown.push(["Total (USD)",data.total]);
+        breakdown.push(["Sales tax",tax],["Total (USD)",data.total]);
         breakdown.forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
-        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply."+(isTest?" No customer sales tax is charged in this test.":"")}));
+        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply."+(isTest?" Sales tax is simulated in Stripe Sandbox.":"")}));
         summary.appendChild(el("p",{class:"merch-small"},[
           document.createTextNode("Need help? "),
           el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
@@ -3049,8 +3050,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
               const v=await r.json();
               if(r.ok&&v.test===isTest&&v.orderId===data.orderId&&v.currency==="USD"&&Array.isArray(v.items)&&
                  v.items.length&&v.items.every(i=>Number.isSafeInteger(i.id)&&Number.isSafeInteger(i.qty)&&i.qty>0&&Number.isSafeInteger(i.price)&&i.price>0&&typeof i.name==="string")&&
-                 [v.subtotal,v.shipping,v.adjustment,v.total].every(n=>Number.isSafeInteger(n)&&n>=0)&&
-                 v.items.reduce((sum,i)=>sum+i.price*i.qty,0)===v.subtotal&&v.subtotal+v.shipping+v.adjustment===v.total&&v.total===data.total){
+                 [v.subtotal,v.shipping,v.adjustment,v.tax,v.total].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+                 v.items.reduce((sum,i)=>sum+i.price*i.qty,0)===v.subtotal&&v.subtotal+v.shipping+v.adjustment+v.tax===v.total&&v.tax===tax&&v.total===data.total){
                 receipt=v;break;
               }
             }catch(e){}
@@ -3098,7 +3099,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           receipt.items.forEach(i=>receiptPanel.appendChild(el("div",{class:"merch-small",text:i.qty+" × "+i.name+" — "+money(i.price*i.qty/100,"USD")})));
           const totals=[["Merchandise",receipt.subtotal],["Shipping & handling",receipt.shipping]];
           if(receipt.adjustment>0)totals.push(["Destination cost adjustment",receipt.adjustment]);
-          totals.push(["Total paid (USD)",receipt.total]);
+          totals.push(["Sales tax",receipt.tax],["Total paid (USD)",receipt.total]);
           totals.forEach(([label,value])=>receiptPanel.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
           const backToShop=el("button",{type:"button",class:"merch-primary",text:"Back to shop",onclick:()=>{
             closeOverlay("merch-cart-overlay");closeShippingCheckout();
