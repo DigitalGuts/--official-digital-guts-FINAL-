@@ -9,6 +9,23 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/support.css">
+<style>
+.dg-support-form { margin: 18px 0 28px; padding: 20px; border: 1px solid #ff0000; }
+.dg-support-form label { display:block; margin: 12px 0 6px; font-weight:bold; }
+.dg-support-form input, .dg-support-form select, .dg-support-form textarea {
+  display:block; box-sizing:border-box; width:100%; padding:12px; background:#000;
+  border:1px solid #ff0000; color:#fff; font:inherit; border-radius:0;
+}
+.dg-support-form input:focus, .dg-support-form select:focus, .dg-support-form textarea:focus,
+.dg-support-form button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.dg-support-form button { display:block; margin-top:16px; padding:12px 18px; background:#ff0000;
+  color:#000; border:1px solid #ff0000; font:inherit; font-weight:bold; text-transform:uppercase; cursor:pointer; }
+.dg-support-form button:disabled { opacity:.6; }
+.dg-support-result { margin-top:16px; color:inherit; overflow-wrap:anywhere; }
+.dg-support-result p { margin:8px 0; }
+.dg-support-form .dg-test-note { font-size:.9em; }
+@media(max-width:600px){.dg-support-form{padding:12px;}}
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -21,6 +38,26 @@
 
 
   <p>Each item is made specifically for your order, so our returns work a little differently from a regular store. Every return or refund request is reviewed by us personally before anything is approved. Refunds are never issued automatically.</p>
+  <h2>Submit a refund request</h2>
+  <form class="dg-support-form" id="dg-support-form">
+    <p class="dg-test-note">TEST MODE — use only test order information. No real shipment or refund will be initiated.</p>
+    <label for="dg-order-id">Order number</label>
+    <input id="dg-order-id" name="orderId" type="text" required maxlength="32" pattern="[A-Fa-f0-9]{32}" autocomplete="off" spellcheck="false" placeholder="32-character order number">
+    <label for="dg-order-email">Email used at checkout</label>
+    <input id="dg-order-email" name="email" type="email" required maxlength="254" autocomplete="email">
+    <label for="dg-reason">Reason for your request</label>
+    <select id="dg-reason" name="reason" required>
+      <option value="">Select a reason</option>
+      <option>Damaged or defective</option><option>Printing error</option><option>Incorrect item</option>
+      <option>Lost package</option><option>Cancellation request</option><option>Other</option>
+    </select>
+    <label for="dg-details">Describe the issue</label>
+    <textarea id="dg-details" name="details" rows="5" required minlength="10" maxlength="1500" placeholder="Tell us what happened. Do not include payment card details or passwords."></textarea>
+    <p>For damaged or misprinted items, email clear photos to <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a> with your request number after submitting.</p>
+    <button type="submit">Submit refund request</button>
+    <div id="dg-support-result" class="dg-support-result" role="status" aria-live="polite"></div>
+  </form>
+  <p>Need help? <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a></p>
   <h2>What we can help with</h2>
   <p>Contact us within 30 days of delivery if your order:</p>
   <ul>
@@ -32,7 +69,7 @@
   <h2>What we can't accept</h2>
   <p>We can't accept returns or exchanges for ordering the wrong size, change of mind, or minor color differences caused by your screen. Please check the size options and photos before you order. We also can't re-send orders delivered to an incorrect address entered at checkout.</p>
   <h2>How to make a request</h2>
-  <p>Email us at <span data-dg-email></span> with:</p>
+  <p>Use the form above, or email us at <span data-dg-email></span> with:</p>
   <ul>
     <li>your order number,</li>
     <li>the email you used at checkout,</li>
@@ -64,13 +101,43 @@
 <script src="/store-config.js"></script>
 <script>
 (function () {
-  var s = window.DG_STORE || {}, e = s.supportEmail;
+  var e = 'digitalguts15@gmail.com';
   document.querySelectorAll('[data-dg-email]').forEach(function (n) {
     if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
-    else { n.textContent = 'Contact email coming soon'; }
+    
   });
 })();
 </script>
 
+<script>
+(() => {
+  const form=document.getElementById("dg-support-form");
+  const output=document.getElementById("dg-support-result");
+  const button=form.querySelector("button[type=submit]");
+  const add=(text,parent=output)=>{const p=document.createElement("p");p.textContent=text;parent.appendChild(p);return p;};
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(button.disabled)return;
+    button.disabled=true;
+    output.textContent="Please wait…";
+    const payload=Object.fromEntries(new FormData(form));
+    try {
+      const response=await fetch("https://dry-leaf-094d.digitalguts15.workers.dev/refund-request",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"
+      });
+      const data=await response.json();
+      if(!response.ok||data.test!==true)throw new Error(data.error||"Unable to complete your request.");
+      output.textContent="";
+      add(data.alreadySubmitted?"A pending request already exists for this order.":"Your test refund request was submitted.");
+      add("Request number: "+data.requestId);
+      add("Status: Pending review. No refund has been issued.");
+      const p=add("Email photos or questions with your request number: ");
+      const a=document.createElement("a");a.href="mailto:digitalguts15@gmail.com";a.textContent="digitalguts15@gmail.com";p.appendChild(a);
+    } catch(e) {
+      output.textContent=e.message||"Unable to complete your request. Please try again.";
+    } finally {button.disabled=false;}
+  });
+})();
+</script>
 </body>
 </html>
