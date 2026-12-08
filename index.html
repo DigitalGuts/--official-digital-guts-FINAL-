@@ -3022,25 +3022,94 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         const mount=el("div",{id:"dg-stripe-mount"});
         checkoutRoot.replaceChildren(summary,actions,paymentTitle,paymentHint,mount);
         const stripe=window.Stripe(data.publishableKey);
-        const embedded=await stripe.initEmbeddedCheckout({clientSecret:data.clientSecret,onComplete:()=>{
+        let completionStarted=false, completionApplied=false;
+        const showReceipt=async()=>{
           if (generation!==checkoutGeneration) return;
+          checkoutRoot.replaceChildren(el("h3",{text:"Checking payment"}),el("p",{class:"merch-small",role:"status",text:"Please wait while we verify your payment and prepare your receipt."}));
+          let receipt;
+          // Verify the paid Checkout Session on the server before touching the cart.
+          for(let attempt=0;attempt<4;attempt++){
+            try{
+              const r=await fetch(API+"/receipt",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",
+                body:JSON.stringify({orderId:data.orderId,email:recipient.email})});
+              const v=await r.json();
+              if(r.ok&&v.test===true&&v.orderId===data.orderId&&v.currency==="USD"&&Array.isArray(v.items)&&
+                 v.items.length&&v.items.every(i=>Number.isSafeInteger(i.id)&&Number.isSafeInteger(i.qty)&&i.qty>0&&Number.isSafeInteger(i.price)&&i.price>0&&typeof i.name==="string")&&
+                 [v.subtotal,v.shipping,v.adjustment,v.total].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+                 v.items.reduce((sum,i)=>sum+i.price*i.qty,0)===v.subtotal&&v.subtotal+v.shipping+v.adjustment===v.total&&v.total===data.total){
+                receipt=v;break;
+              }
+            }catch(e){}
+            if(attempt<3)await new Promise(resolve=>setTimeout(resolve,750*(attempt+1)));
+          }
+          if(!receipt){
+            if(generation!==checkoutGeneration)return;
+            checkoutRoot.replaceChildren(el("h3",{text:"Payment verification pending"}),el("p",{class:"merch-small",text:"Your payment may already have completed. Do not pay again. Retry checking your receipt; your cart is unchanged until payment is verified."}),
+              el("button",{type:"button",class:"merch-primary",text:"Check receipt again",onclick:showReceipt}),
+              el("p",{class:"merch-small",text:"Order code: "+data.orderId+" · Need help? digitalguts15@gmail.com"}));
+            return;
+          }
+          // Subtract only the purchased quantities; keep any unrelated cart items.
+          // A repeat completion callback cannot remove them twice.
+          if(!completionApplied){
+            completionApplied=true;
+            const purchased=new Map(receipt.items.map(i=>[String(i.id),i.qty]));
+            // Use the latest saved cart, including changes from another open tab.
+            try {if(localStorage.getItem(CART_KEY)!==null)cart=loadCart();}catch(e){}
+            cart=cart.map(i=>({...i,qty:Math.max(0,i.qty-(purchased.get(String(i.variantId))||0))})).filter(i=>i.qty>0);
+            saveCart();renderCart();
+            if(generation===checkoutGeneration){captureCheckoutDraft=null;checkoutDraft={};paymentPreference="card";}
+          }
+          if(generation!==checkoutGeneration)return;
+          const emailStatus=el("p",{class:"merch-small",role:"status"});
+          function setEmailStatus(status){
+            const messages={
+              accepted:"Test receipt accepted for delivery to digitalguts15@gmail.com.",
+              pending:"Test receipt email is being processed for digitalguts15@gmail.com.",
+              not_configured:"Email delivery is not configured yet. Your receipt is shown below.",
+              manual_review:"Test receipt email requires review. Your receipt is shown below."
+            };
+            emailStatus.textContent=messages[status]||messages.not_configured;
+          }
+          setEmailStatus(receipt.emailStatus);
+          const completed=[el("h3",{text:"Thank you for your order!"}),el("p",{class:"merch-small",text:"TEST PAYMENT SUCCESSFUL — no actual charge or shipment."}),
+            el("p",{class:"merch-small",text:"Save your order code for tracking and support."}),
+            el("p",{class:"merch-small",text:receipt.orderId,style:"user-select:all;overflow-wrap:anywhere;font-size:16px"})];
+          const copied=el("p",{class:"merch-small",role:"status"});
+          const copy=el("button",{type:"button",class:"merch-cart-btn",text:"Copy order code",onclick:async()=>{
+            try {await navigator.clipboard.writeText(receipt.orderId);copied.textContent="Order code copied.";}
+            catch {copied.textContent="Select and copy the order code above.";}
+          }});
+          const receiptPanel=el("div",{class:"dg-shipping-summary"},[el("h3",{text:"Receipt"})]);
+          receipt.items.forEach(i=>receiptPanel.appendChild(el("div",{class:"merch-small",text:i.qty+" × "+i.name+" — "+money(i.price*i.qty/100,"USD")})));
+          const totals=[["Merchandise",receipt.subtotal],["Shipping & handling",receipt.shipping]];
+          if(receipt.adjustment>0)totals.push(["Destination cost adjustment",receipt.adjustment]);
+          totals.push(["Total paid (USD)",receipt.total]);
+          totals.forEach(([label,value])=>receiptPanel.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
+          const backToShop=el("button",{type:"button",class:"merch-primary",text:"Back to shop",onclick:()=>{
+            closeOverlay("merch-cart-overlay");closeShippingCheckout();
+          }});
+          checkoutRoot.replaceChildren(...completed,copy,copied,receiptPanel,emailStatus,backToShop);
+          // Webhook mail may complete just after the receipt appears. Refresh only
+          // its status, never send an email or remove cart items from the browser.
+          if(receipt.emailStatus==="pending"){
+            for(let k=0;k<4;k++){
+              await new Promise(resolve=>setTimeout(resolve,1500));
+              if(generation!==checkoutGeneration)return;
+              try{
+                const r=await fetch(API+"/receipt",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:receipt.orderId,email:recipient.email})});
+                const v=await r.json();
+                if(r.ok&&v.orderId===receipt.orderId&&v.test===true){setEmailStatus(v.emailStatus);if(v.emailStatus!=="pending")break;}
+              }catch(e){}
+            }
+          }
+        };
+        const embedded=await stripe.initEmbeddedCheckout({clientSecret:data.clientSecret,onComplete:()=>{
+          if (generation!==checkoutGeneration||completionStarted) return;
+          completionStarted=true;
           if (stripeCheckout) { stripeCheckout.destroy(); stripeCheckout=null; }
-          captureCheckoutDraft=null; checkoutDraft={}; paymentPreference="card";
-          const completed = [el("h3",{text:"Test checkout complete"}),el("p",{class:"merch-small",text:"No actual payment or shipment was made."})];
-          if (/^[a-f0-9]{32}$/.test(data.orderId || "")) {
-            completed.push(el("p",{class:"merch-small",text:"Save your order number and the email entered at checkout. You will need both for tracking or a refund request."}));
-            const number=el("p",{class:"merch-small",text:data.orderId,style:"user-select:all;overflow-wrap:anywhere;font-size:16px"});
-            completed.push(number);
-            const copied=el("p",{class:"merch-small",role:"status"});
-            completed.push(el("button",{type:"button",class:"merch-cart-btn",text:"Copy order number",onclick:async()=>{
-              try {await navigator.clipboard.writeText(data.orderId);copied.textContent="Order number copied.";}
-              catch {copied.textContent="Select and copy the order number above.";}
-            }}),copied,
-              el("a",{href:"/tracking.html",class:"merch-cart-btn",style:"display:inline-block;text-decoration:none;margin:8px 8px 0 0",text:"Track order"}),
-              el("a",{href:"/return-refund.html",class:"merch-cart-btn",style:"display:inline-block;text-decoration:none;margin:8px 0 0",text:"Request refund"}));
-          } else completed.push(el("p",{class:"merch-small",text:"Order number unavailable. Contact digitalguts15@gmail.com."}));
-          completed.push(el("button",{type:"button",class:"merch-primary",text:"Back to cart",onclick:()=>{closeShippingCheckout();openCart();}}));
-          checkoutRoot.replaceChildren(...completed);
+          captureCheckoutDraft=null;
+          void showReceipt();
         }});
         if (generation!==checkoutGeneration) { embedded.destroy(); return; }
         stripeCheckout=embedded;
