@@ -2226,6 +2226,16 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 .dg-shipping-form input,.dg-shipping-form select { background:#000; color:#fff; border:1px solid var(--red); border-radius:0; padding:10px; font:inherit; width:100%; }
 .dg-shipping-form input:focus,.dg-shipping-form select:focus { outline:2px solid #fff; }
 .dg-shipping-summary { padding-bottom:16px; }
+.dg-payment-methods { border:1px solid rgba(255,0,0,.55); margin:12px 0 0; padding:14px; min-width:0; }
+.dg-payment-methods legend { padding:0 8px; font-weight:bold; letter-spacing:.08em; text-transform:uppercase; }
+.dg-payment-methods label { display:flex; align-items:flex-start; gap:10px; padding:12px 8px; color:#fff; border:1px solid transparent; }
+.dg-payment-methods label:has(input:checked) { border-color:var(--red); }
+.dg-payment-methods input[type=radio] { margin:3px 0 0; padding:0; width:auto; flex:none; accent-color:var(--red); }
+.dg-payment-methods strong { display:block; font-size:14px; }
+.dg-payment-methods small { display:block; margin-top:4px; line-height:1.5; color:#c4c4c4; font-size:12px; }
+.dg-checkout-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+.dg-checkout-actions button { text-align:left; }
+
 #dg-stripe-mount { margin-top:18px; background:#fff; min-height:300px; }
 #merch-checkout-overlay { z-index:10000; }
 #merch-checkout-overlay .merch-panel { max-width:760px; }
@@ -2868,6 +2878,9 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
   // ---------- SHIPPING + EMBEDDED STRIPE TEST CHECKOUT ----------
   let checkoutGeneration = 0, stripeCheckout = null, stripeScript = null;
+  // Keep only shipping/contact information and the payment preference in page memory.
+  // Never read, retain or save payment-card information from Stripe's secure iframe.
+  let checkoutDraft = {}, paymentPreference = "card", captureCheckoutDraft = null;
   const checkoutOverlay = $("merch-checkout-overlay");
   const checkoutRoot = $("merch-shipping-content");
   function loadStripe() {
@@ -2884,6 +2897,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     return stripeScript;
   }
   function closeShippingCheckout() {
+    if (captureCheckoutDraft) { captureCheckoutDraft(); captureCheckoutDraft = null; }
     checkoutGeneration++;
     if (stripeCheckout) { stripeCheckout.destroy(); stripeCheckout = null; }
     checkoutOverlay.hidden = true;
@@ -2925,7 +2939,34 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       controls.state_code.required=["US","CA","AU"].includes(country.value);
       controls.zip.required=["US","CA","AU","GB"].includes(country.value);
     }
+    // Restore the shopper's current checkout details, including unsent edits.
+    Object.entries(controls).forEach(([key,input]) => { input.value = checkoutDraft[key] || ""; });
+    countryRules();
+    const saveDraft = () => {
+      checkoutDraft = Object.fromEntries(Object.entries(controls).map(([key,input]) => [key,input.value]));
+    };
+    captureCheckoutDraft = saveDraft;
+    form.addEventListener("input",saveDraft);
+    form.addEventListener("change",saveDraft);
     country.addEventListener("change",countryRules);
+
+    const payment = el("fieldset",{class:"dg-payment-methods"},[
+      el("legend",{text:"Choose a payment method"})
+    ]);
+    const paymentOptions = [
+      ["card","Credit or debit card","Pay directly with your card. No Link account or sign-up required."],
+      ["express","Express checkout / digital wallets","Use Link, Apple Pay or Google Pay if offered on your device. Card payment is still available."]
+    ];
+    paymentOptions.forEach(([value,title,description])=>{
+      const radio=el("input",{type:"radio",name:"dg-payment-choice",value});
+      radio.checked=paymentPreference===value;
+      radio.addEventListener("change",()=>{if(radio.checked) paymentPreference=value;});
+      payment.appendChild(el("label",{},[radio,el("span",{},[
+        el("strong",{text:title}),el("small",{text:description})
+      ])]));
+    });
+    payment.appendChild(el("p",{class:"merch-small",text:"Payment is securely handled by Stripe. Available wallets depend on your browser, device and Stripe settings."}));
+    form.appendChild(payment);
     const submit = el("button",{type:"submit",class:"merch-primary",text:"Calculate shipping & continue"});
     const message = el("p",{class:"merch-msg",role:"status"});
     form.append(submit,message);
@@ -2935,14 +2976,17 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       e.preventDefault();
       if (submit.disabled) return;
       submit.disabled=true;
+      Array.from(form.elements).forEach(control=>{ if(control!==submit) control.disabled=true; });
       message.textContent="Checking current prices and shipping with Printful…";
+      saveDraft();
       const recipient = Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value.trim()]));
+      const paymentChoice = paymentPreference;
       const items=cart.map(i=>({variantId:i.variantId,qty:i.qty}));
-      const payload=JSON.stringify({items,recipient});
+      const payload=JSON.stringify({items,recipient,paymentChoice});
       if (payload!==lastPayload || !attemptId) { attemptId=crypto.randomUUID(); lastPayload=payload; }
       try {
         const response=await fetch(API+"/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({items,recipient,attemptId})});
+          body:JSON.stringify({items,recipient,attemptId,paymentChoice})});
         const data=await response.json();
         if (!response.ok) throw new Error(data.error || "Shipping could not be calculated.");
         if (!data.test || !String(data.publishableKey).startsWith("pk_test_") || !data.clientSecret) throw new Error("Only test checkout is allowed.");
@@ -2960,13 +3004,19 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         breakdown.push(["Total (USD)",data.total]);
         breakdown.forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
         summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply. No customer sales tax is charged in this test."}));
-        const back = el("button",{type:"button",class:"merch-cart-btn",text:"Change address / cart",onclick:()=>{closeShippingCheckout();openCart();}});
+        const actions = el("div",{class:"dg-checkout-actions"},[
+          el("button",{type:"button",class:"merch-cart-btn",text:"← Edit shipping / payment method",onclick:openShippingCheckout}),
+          el("button",{type:"button",class:"merch-cart-btn",text:"Edit cart",onclick:()=>{closeShippingCheckout();openCart();}})
+        ]);
+        const paymentTitle=el("h3",{text:paymentChoice==="card"?"Pay by credit or debit card":"Choose an available express payment method"});
+        const paymentHint=el("p",{class:"merch-small",text:paymentChoice==="card"?"Enter your card details in the secure Stripe form below. No Link account is required.":"Choose an available wallet or enter your card details below. Link is optional."});
         const mount=el("div",{id:"dg-stripe-mount"});
-        checkoutRoot.replaceChildren(summary,back,mount);
+        checkoutRoot.replaceChildren(summary,actions,paymentTitle,paymentHint,mount);
         const stripe=window.Stripe(data.publishableKey);
         const embedded=await stripe.initEmbeddedCheckout({clientSecret:data.clientSecret,onComplete:()=>{
           if (generation!==checkoutGeneration) return;
           if (stripeCheckout) { stripeCheckout.destroy(); stripeCheckout=null; }
+          captureCheckoutDraft=null; checkoutDraft={}; paymentPreference="card";
           checkoutRoot.replaceChildren(el("h3",{text:"Test checkout complete"}),el("p",{class:"merch-small",text:"No actual payment or shipment was made. Check your Stripe test dashboard to verify the amount and shipping line."}),el("button",{type:"button",class:"merch-primary",text:"Back to cart",onclick:()=>{closeShippingCheckout();openCart();}}));
         }});
         if (generation!==checkoutGeneration) { embedded.destroy(); return; }
@@ -2976,7 +3026,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         if (generation!==checkoutGeneration) return;
         checkoutRoot.replaceChildren(form);
         message.textContent=e.message || "Checkout could not start. Try again.";
-        submit.disabled=false;
+        Array.from(form.elements).forEach(control=>{ control.disabled=false; });
+        countryRules();
         attemptId=null;
       }
     });
