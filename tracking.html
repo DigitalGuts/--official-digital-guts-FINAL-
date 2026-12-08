@@ -40,7 +40,7 @@
   <p>Enter your order number and checkout email to look up your order and see any available package tracking information.</p>
   <h2>Track your order</h2>
   <form class="dg-support-form" id="dg-support-form">
-    <p class="dg-test-note">TEST MODE — use only test order information. No real shipment or refund will be initiated.</p>
+    <p class="dg-test-note">Use the order code and email from checkout. Submitting a request does not issue a refund automatically.</p>
     <label for="dg-order-id">Order number</label>
     <input id="dg-order-id" name="orderId" type="text" required maxlength="32" pattern="[A-Fa-f0-9]{32}" autocomplete="off" spellcheck="false" placeholder="32-character order number">
     <label for="dg-order-email">Email used at checkout</label>
@@ -107,7 +107,7 @@
         method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"
       });
       const data=await response.json();
-      if(!response.ok||data.test!==true)throw new Error(data.error||"Unable to complete your request.");
+      if(!response.ok||typeof data.test!=="boolean")throw new Error(data.error||"Unable to complete your request.");
       output.textContent="";
       add("Order: "+data.orderId);
       add("Status: "+data.status);
