@@ -40,12 +40,13 @@
   <p>Enter your order number and checkout email to look up your order and see any available package tracking information.</p>
   <h2>Track your order</h2>
   <form class="dg-support-form" id="dg-support-form">
-    <p class="dg-test-note">Use the order code and email from checkout. Submitting a request does not issue a refund automatically.</p>
+    <p class="dg-test-note">Use the order code and email from your confirmation receipt.</p>
     <label for="dg-order-id">Order number</label>
     <input id="dg-order-id" name="orderId" type="text" required maxlength="32" pattern="[A-Fa-f0-9]{32}" autocomplete="off" spellcheck="false" placeholder="32-character order number">
     <label for="dg-order-email">Email used at checkout</label>
     <input id="dg-order-email" name="email" type="email" required maxlength="254" autocomplete="email">
 
+    <div id="dg-verification" aria-label="Security verification"></div>
     <button type="submit">Track order</button>
     <div id="dg-support-result" class="dg-support-result" role="status" aria-live="polite"></div>
   </form>
@@ -58,7 +59,7 @@
   </ul>
   <h2>No tracking information yet?</h2>
   <p>Your order may still be in production, and tracking is available once it ships. If you're still waiting, contact us with your order number and checkout email.</p>
-  <p>Contact: <span data-dg-email></span></p>
+  <p>Contact: <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a></p>
   <h2>Orders with more than one item</h2>
   <p>Items in the same order can be made in different places, so they may ship separately and arrive on different days. Tracking will appear separately for each package when available.</p>
   <p>For delivery details, see <a href="/shipping-delivery.html">Shipping and Delivery</a>.</p>
@@ -73,13 +74,13 @@
       <a href="/about.html">About</a>
       <a href="/privacy-policy.html">Privacy Policy</a>
       <a href="/terms-of-service.html">Terms and Conditions</a></div>
-    <div><h3>Contact</h3><span data-dg-email></span></div>
+    <div><h3>Contact</h3><a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a></div>
   </footer>
   <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
 
 </main>
 
-<script src="/store-config.js"></script>
+<script src="/dg-security.js"></script>
 <script>
 (function () {
   var e = 'digitalguts15@gmail.com';
@@ -103,11 +104,12 @@
     output.textContent="Please wait…";
     const payload=Object.fromEntries(new FormData(form));
     try {
+      payload.turnstileToken=await window.DG_SECURITY.token(document.getElementById("dg-verification"),"track");
       const response=await fetch("https://dry-leaf-094d.digitalguts15.workers.dev/track-order",{
         method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"
       });
       const data=await response.json();
-      if(!response.ok||typeof data.test!=="boolean")throw new Error(data.error||"Unable to complete your request.");
+      if(!response.ok||data.test!==false)throw new Error(data.error||"Unable to complete your request.");
       output.textContent="";
       add("Order: "+data.orderId);
       add("Status: "+data.status);
