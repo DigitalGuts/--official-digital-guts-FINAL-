@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<base href="/">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digital Guts — Official Website</title>
@@ -28,6 +29,24 @@
     "https://on.soundcloud.com/3rWO5lE4peYsgQdjD4"
   ]
 }
+</script>
+
+<script>
+window.DG_PRODUCT_SEO = {"digital-guts-album-hoodie":{"name":"Digital Guts Album Hoodie","description":"Pullover hoodie featuring Digital Guts album artwork and the tracklist. Unisex fit.","image":"https://digitalguts.org/digital-guts-album-hoodie-black-front.jpg"},"digital-guts-dog-hoodie":{"name":"Digital Guts Dog Hoodie","description":"Unisex pullover hoodie featuring the Digital Guts dog artwork.","image":"https://files.cdn.printful.com/files/132/132d0e632c22d390c5b16b6aa2ca0c54_preview.png"},"digital-guts-hat":{"name":"Digital Guts Hat","description":"Classic black dad hat featuring embroidered Digital Guts artwork. One size.","image":"https://files.cdn.printful.com/files/e32/e32322d697590982ddd0c5015c27c97d_preview.png"},"dog-poster":{"name":"Dog Poster","description":"Matte wall poster featuring Digital Guts dog artwork, available in multiple print sizes.","image":"https://digitalguts.org/dog-poster-18x24.jpg"},"peeve-the-world-t-shirt":{"name":"Peeve The World T-Shirt","description":"Unisex crew-neck T-shirt featuring artwork from the Peeve The World collection.","image":"https://files.cdn.printful.com/files/02f/02f175fad020ab926f39cc2287656255_preview.png"},"peeve-the-world-flag":{"name":"Peeve The World Flag","description":"Flag featuring artwork from the Peeve The World collection.","image":"https://files.cdn.printful.com/files/f93/f93124600d110586d2edc76e68f7cd98_preview.png"},"digital-guts-logo-socks":{"name":"Digital Guts Logo Socks","description":"Digital Guts logo socks with a shoe-size guide for choosing your fit.","image":"https://files.cdn.printful.com/files/68e/68e755ff035d9341e1442fb980600137_preview.png"},"digital-guts-crop-top":{"name":"Digital Guts Crop Top","description":"Cropped T-shirt featuring Digital Guts artwork.","image":"https://digitalguts.org/digital-guts-crop-top-black-front.jpg"},"digital-guts-teddy-bear":{"name":"Digital Guts Teddy Bear","description":"Teddy bear wearing a Digital Guts T-shirt, approximately 9.5 inches tall when seated.","image":"https://files.cdn.printful.com/files/fda/fda9897eb5076ea29c24a9cc37d1e3df_preview.png"},"digital-guts-album-t-shirt":{"name":"Digital Guts Album T-Shirt","description":"Crew-neck T-shirt with the Digital Guts album artwork on the front and tracklist on the back.","image":"https://digitalguts.org/digital-guts-album-t-shirt-black-front.jpg"},"digital-guts-dog-t-shirt":{"name":"Digital Guts Dog T-Shirt","description":"Crew-neck T-shirt featuring the Digital Guts dog photograph and lettering on the front.","image":"https://digitalguts.org/digital-guts-dog-t-shirt-black-front.png"},"digital-guts-sticker":{"name":"Digital Guts Sticker","description":"Digital Guts artwork sticker available in multiple dimensions.","image":"https://digitalguts.org/digital-guts-sticker-3x3.jpg"},"digital-guts-logo-sticker":{"name":"Digital Guts Logo Sticker","description":"Sticker featuring the Digital Guts logo.","image":"https://files.cdn.printful.com/files/b32/b3253aa482d20a8b711d7e52d0db6b43_preview.png"},"cuffed-beanie":{"name":"Cuffed Beanie","description":"Cuffed knit beanie from the Digital Guts collection. One size.","image":"https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png"},"peeve-the-world-hoodie":{"name":"Peeve The World Hoodie","description":"Unisex pullover hoodie from the Peeve The World collection.","image":"https://files.cdn.printful.com/files/20a/20a70840311c660a9804b842c7ccc1aa_preview.png"}};
+window.DG_PRODUCT_ROUTE = (() => {
+  const seo = window.DG_PRODUCT_SEO;
+  const slug = name => {
+    const s = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+    return s === "digital-guts-teddy-bear-with-a-t-shirt" ? "digital-guts-teddy-bear" : s;
+  };
+  const href = name => { const s=slug(name); return Object.hasOwn(seo,s) ? "/products/"+s+"/" : "/?product="+encodeURIComponent(s)+"#merch"; };
+  const requested = () => {
+    const m = location.pathname.match(/^\/products\/([a-z0-9-]+)\/(?:index\.html)?$/) || location.pathname.match(/^\/products\/([a-z0-9-]+)$/);
+    const q = m ? m[1] : new URLSearchParams(location.search).get("product");
+    return q && /^[a-z0-9-]{1,120}$/.test(q) ? slug(q) : "";
+  };
+  return {slug,href,requested};
+})();
 </script>
 <!-- Stable favicon URLs: keep these filenames unchanged after publishing. -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -970,7 +989,7 @@ body.merch-mode .releases-section {
   padding: 8px 12px; font: inherit; font-size: 16px; letter-spacing: .06em; border-radius: 0; min-width: 0;
 }
 .merch-search { flex: 1 1 200px; text-transform: uppercase; }
-.merch-search::placeholder { color: var(--red); opacity: .55; }
+.merch-search::placeholder { color: #c4c4c4; opacity: 1; }
 .merch-search:focus, .merch-sort:focus { outline: none; border-color: #fff; color: #fff; }
 .merch-sort { flex: 0 1 auto; text-transform: uppercase; font-size: 14px; }
 .merch-sort option { background: #000; color: var(--red); }
@@ -1235,6 +1254,35 @@ body.merch-mode .releases-section {
 @media(max-width:600px){ .dg-shipping-form input,.dg-shipping-form select { font-size:16px!important; min-height:44px; } .dg-checkout-actions button { min-height:44px; } #merch-panel .merch-card .merch-name { line-height:1.4; } .dg-shipping-summary{padding:12px;} }
 @media(pointer:coarse){ #merch-panel *, .merch-overlay * { cursor:auto!important; } }
 
+
+/* Readability refinements: keep red accents and use high-contrast secondary text. */
+#merch-panel .merch-search, #merch-panel .merch-sort, #merch-panel .merch-sort option { color:#f0f0f0; }
+#merch-panel .merch-side-title, #merch-panel .merch-count, #merch-panel .merch-status,
+#merch-panel .merch-copy, #merch-panel .merch-cat:not([aria-pressed="true"]),
+#merch-panel .merch-cat .n { color:#c4c4c4; opacity:1; }
+#merch-panel .merch-cat:not([aria-pressed="true"]):hover,
+#merch-panel .merch-cat:not([aria-pressed="true"]):focus-visible { color:var(--red); }
+#merch-panel .merch-count, #merch-panel .merch-cat .n, #merch-panel .merch-copy { font-size:13px; letter-spacing:.06em; line-height:1.45; }
+#merch-panel .merch-side-title { font-size:13px; letter-spacing:.12em; }
+#merch-panel .merch-cat { font-size:14px; letter-spacing:.07em; line-height:1.4; }
+#merch-panel .merch-cat[aria-pressed="true"] .n { color:inherit; }
+#merch-panel .merch-footer a, #merch-panel .merch-footer span { font-size:14px; line-height:1.55; }
+#merch-panel .merch-card { text-decoration:none; }
+.merch-overlay .merch-label, .merch-overlay .merch-line .merch-v,
+.merch-overlay .merch-desc { color:#e0e0e0; opacity:1; font-size:14px; line-height:1.5; letter-spacing:.06em; }
+.merch-overlay .merch-opt:not([aria-pressed="true"]):not([aria-selected="true"]),
+.merch-overlay .merch-acc summary { color:#e5e5e5; font-size:14px; letter-spacing:.07em; }
+.merch-overlay .merch-opt:not([aria-pressed="true"]):not([aria-selected="true"]):hover,
+.merch-overlay .merch-acc summary:hover, .merch-overlay .merch-acc summary:focus-visible { color:var(--red); }
+.merch-overlay .merch-acc .merch-body h4, .merch-overlay .merch-size-table { font-size:14px; }
+.merch-overlay .merch-size-note, .merch-overlay .merch-size-guide p { font-size:14px; line-height:1.6; }
+.merch-share { background:none; color:#e0e0e0; border:1px solid #777; padding:9px 12px; font:inherit; font-size:13px; letter-spacing:.05em; text-transform:uppercase; }
+.merch-share:hover, .merch-share:focus-visible { color:var(--red); border-color:var(--red); }
+.merch-share-feedback { color:#e0e0e0; font-size:13px; line-height:1.5; margin:5px 0; }
+.dg-product-preview h1 { color:var(--red); font-size:clamp(1.5rem,3vw,2.3rem); line-height:1.2; }
+.dg-product-preview a { color:#e0e0e0; text-decoration:underline; }
+.dg-product-preview a:hover {color:var(--red);}
+@media(max-width:800px){ #merch-panel .merch-cat { font-size:13px; } #merch-panel .merch-card .merch-price {font-size:14px;} #merch-panel .merch-footer a,#merch-panel .merch-footer span {font-size:13px;} }
 </style>
 </head>
 
@@ -1419,7 +1467,7 @@ body.merch-mode .releases-section {
           <section class="merch-main">
             <div class="merch-head"><h2 id="merch-title">All Products</h2><span class="merch-count" id="merch-count"></span></div>
             <div class="merch-bar">
-              <input type="search" class="merch-search" id="merch-search" placeholder="Search" aria-label="Search merch" autocomplete="off" spellcheck="false">
+              <input type="search" class="merch-search" id="merch-search" placeholder="Search products" aria-label="Search merch" autocomplete="off" spellcheck="false">
               <select class="merch-sort" id="merch-sort" aria-label="Sort products">
                 <option value="popular">Popularity</option>
                 <option value="az">A &ndash; Z</option>
@@ -1430,7 +1478,7 @@ body.merch-mode .releases-section {
               <button type="button" class="merch-cart-btn" id="merch-cart-btn">Cart (<span id="merch-cart-count">0</span>)</button>
             </div>
             <div class="merch-status" id="merch-status" role="status" aria-live="polite">Loading merchandise&hellip;</div>
-            <div class="merch-grid" id="merch-grid" aria-label="Products"></div>
+            <div class="merch-grid" id="merch-grid" aria-label="Products"><a class="merch-card" href="/products/digital-guts-album-hoodie/"><span class="merch-name">Digital Guts Album Hoodie</span></a><a class="merch-card" href="/products/digital-guts-dog-hoodie/"><span class="merch-name">Digital Guts Dog Hoodie</span></a><a class="merch-card" href="/products/digital-guts-hat/"><span class="merch-name">Digital Guts Hat</span></a><a class="merch-card" href="/products/dog-poster/"><span class="merch-name">Dog Poster</span></a><a class="merch-card" href="/products/peeve-the-world-t-shirt/"><span class="merch-name">Peeve The World T-Shirt</span></a><a class="merch-card" href="/products/peeve-the-world-flag/"><span class="merch-name">Peeve The World Flag</span></a><a class="merch-card" href="/products/digital-guts-logo-socks/"><span class="merch-name">Digital Guts Logo Socks</span></a><a class="merch-card" href="/products/digital-guts-crop-top/"><span class="merch-name">Digital Guts Crop Top</span></a><a class="merch-card" href="/products/digital-guts-teddy-bear/"><span class="merch-name">Digital Guts Teddy Bear</span></a><a class="merch-card" href="/products/digital-guts-album-t-shirt/"><span class="merch-name">Digital Guts Album T-Shirt</span></a><a class="merch-card" href="/products/digital-guts-dog-t-shirt/"><span class="merch-name">Digital Guts Dog T-Shirt</span></a><a class="merch-card" href="/products/digital-guts-sticker/"><span class="merch-name">Digital Guts Sticker</span></a><a class="merch-card" href="/products/digital-guts-logo-sticker/"><span class="merch-name">Digital Guts Logo Sticker</span></a><a class="merch-card" href="/products/cuffed-beanie/"><span class="merch-name">Cuffed Beanie</span></a><a class="merch-card" href="/products/peeve-the-world-hoodie/"><span class="merch-name">Peeve The World Hoodie</span></a></div>
           </section>
         </div>
         <footer class="merch-footer">
@@ -1451,7 +1499,7 @@ body.merch-mode .releases-section {
     <!-- BIO -->
     <section class="bio-section">
       <p class="bio">
-        Michigan born and Philadelphia based artist Digital Guts started producing music in 2021 and then started officially releasing music in 2026. The name comes from the desire to put his soul or <a href="#secret-page" id="secret-trigger">"guts"</a> into a digital sound. Digital Guts makes everything himself from the beats to the vocals, taking insperation from Emo-Rap, Hyperpop, and EDM.
+        Michigan born and Philadelphia based artist Digital Guts started producing music in 2021 and then started officially releasing music in 2026. The name comes from the desire to put his soul or <a href="#secret-page" id="secret-trigger">"guts"</a> into a digital sound. Digital Guts makes everything himself from the beats to the vocals, taking inspiration from Emo-Rap, Hyperpop, and EDM.
       </p>
     </section>
 
@@ -2220,7 +2268,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   const tabs = Array.from(document.querySelectorAll('.music-tab-button'));
   const panels = Array.from(document.querySelectorAll('.music-tab-panel'));
 
-  function activateTab(tab, moveFocus = false) {
+  function activateTab(tab, moveFocus = false, preserveProductUrl = false) {
     tabs.forEach((item) => {
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected));
@@ -2234,13 +2282,15 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     document.body.classList.toggle('music-videos-mode', tab.id === 'music-videos-tab');
     try {
       const key = tab.id.replace(/-tab$/, '');
-      history.replaceState(null, '', key === 'music' ? location.pathname + location.search : '#' + key);
+      if (!preserveProductUrl) history.replaceState(null, '', key === 'music' ? '/' : '/#' + key);
     } catch (e) {}
     if (moveFocus) tab.focus();
   }
 
-  const startTab = location.hash ? document.getElementById(location.hash.slice(1) + '-tab') : null;
-  if (startTab && startTab.classList.contains('music-tab-button') && startTab.id !== 'music-tab') activateTab(startTab);
+  const routeProduct = window.DG_PRODUCT_ROUTE.requested();
+  const startTab = routeProduct ? document.getElementById('merch-tab') : location.hash ? document.getElementById(location.hash.slice(1) + '-tab') : null;
+  if (startTab && startTab.classList.contains('music-tab-button') && startTab.id !== 'music-tab') activateTab(startTab, false, !!routeProduct);
+  window.dgActivateMerchTab = () => activateTab(document.getElementById('merch-tab'), false, true);
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => activateTab(tab));
     tab.addEventListener('keydown', (event) => {
@@ -2480,6 +2530,47 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
   let galleryCtl = null;
   let currentDetail = null;
+  let currentProductSlug = "";
+  const route = window.DG_PRODUCT_ROUTE;
+  const seo = window.DG_PRODUCT_SEO;
+  function syncProductMetadata(p) {
+    const entry = p && seo[route.slug(p.name)];
+    const canonical = entry ? "https://digitalguts.org" + route.href(p.name) : "https://digitalguts.org/";
+    const title = p ? p.name + " — Digital Guts Merch" : "Digital Guts — Official Website";
+    const description = entry ? entry.description + " Shop official Digital Guts merchandise." : "Official website of Digital Guts, an independent artist making emo rap, hyperpop, electronic, and alternative music. Listen to releases, watch music videos, explore artwork and shop official Digital Guts merchandise.";
+    document.title = title;
+    document.querySelector('link[rel="canonical"]').href = canonical;
+    document.querySelector('meta[name="description"]').content = description;
+    document.querySelector('meta[property="og:title"]').content = p ? title : "Digital Guts — Official Music & Merch";
+    document.querySelector('meta[property="og:url"]').content = canonical;
+    document.querySelector('meta[property="og:description"]').content = p ? description : "Music, art, videos and official Digital Guts merchandise.";
+    document.querySelector('meta[property="og:type"]').content = p ? "product" : "website";
+    document.getElementById("dg-product-schema")?.remove();
+    document.getElementById("dg-product-og-image")?.remove();
+    if (entry) {
+      const image = el("meta",{id:"dg-product-og-image",property:"og:image",content:entry.image});
+      document.head.appendChild(image);
+      const schema=el("script",{id:"dg-product-schema",type:"application/ld+json"});
+      schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product",name:entry.name,description:entry.description,image:entry.image,url:canonical,brand:{"@type":"Brand",name:"Digital Guts"}});
+      document.head.appendChild(schema);
+    }
+  }
+  function openRequestedProduct() {
+    const requested=route.requested();
+    if (!requested) return;
+    const p=products.find(item=>route.slug(item.name)===requested);
+    if (p) {
+      if (currentProductSlug!==requested || $("merch-detail-overlay").hidden) openProduct(p,null,false);
+    } else {
+      currentDetail=null; currentProductSlug="";
+      $("merch-detail").replaceChildren(el("div",{class:"dg-product-preview"},[
+        el("h2",{text:"This product is currently unavailable."}),
+        el("p",{text:"Browse the current merchandise collection for available products."}),
+        el("a",{href:"/#merch",text:"Back to shop"})
+      ]));
+      $("merch-detail-overlay").hidden=false;
+    }
+  }
   // Pictures you upload to the images folder: <product>-<color>-front.jpg and <product>-<color>-back.jpg
   const imgCache = {};
   const imgFound = {};
@@ -2549,10 +2640,11 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (!products.length) { $("merch-status").classList.remove("dg-loading"); $("merch-status").textContent = "No products are available right now. Please check back soon."; return; }
       const list=document.createElement("script");
       list.type="application/ld+json";list.id="dg-merch-catalog-schema";
-      list.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList",name:"Digital Guts official merchandise",itemListElement:products.map((p,index)=>({"@type":"ListItem",position:index+1,item:{"@type":"Product",name:p.name,brand:{"@type":"Brand",name:"Digital Guts"},...(typeof p.thumbnail==="string"&&p.thumbnail.startsWith("https://")?{image:p.thumbnail}:{})}}))});
+      list.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList",name:"Digital Guts official merchandise",itemListElement:products.map((p,index)=>({"@type":"ListItem",position:index+1,item:{"@type":"Product",name:p.name,url:location.origin+route.href(p.name),brand:{"@type":"Brand",name:"Digital Guts"},...(typeof p.thumbnail==="string"&&p.thumbnail.startsWith("https://")?{image:p.thumbnail}:{})}}))});
       document.getElementById(list.id)?.remove();document.head.appendChild(list);
       renderCats();
       renderGrid();
+      openRequestedProduct();
     } catch (e) {
       loaded = false;
       $("merch-status").classList.remove("dg-loading");
@@ -2561,7 +2653,17 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     }
   }
   new MutationObserver(() => { if (!panel.hidden) load(); }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
-  if (!panel.hidden) load(); // opened straight from a #merch link
+  if (!panel.hidden) load(); // opened straight from a shop or product link
+  window.addEventListener("popstate", () => {
+    if (route.requested()) {
+      window.dgActivateMerchTab();
+      if (products.length) openRequestedProduct();
+      else load();
+    } else {
+      closeOverlay("merch-detail-overlay", false);
+      syncProductMetadata(null);
+    }
+  });
 
   function categoryOf(p) {
     if (CATEGORY_OVERRIDES[p.name]) return CATEGORY_OVERRIDES[p.name];
@@ -2676,10 +2778,14 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         sw.addEventListener("mouseleave", () => { hoverColor = null; img.src = cardSrc; });
         kids.push(sw);
       }
-      grid.appendChild(el("button", {
-        type: "button", class: "merch-card" + (oos ? " is-oos" : ""),
-        onclick: (e) => openProduct(p, e.target.getAttribute && e.target.getAttribute("data-color"))
-      }, kids));
+      grid.appendChild(el("a", {
+        href:route.href(p.name), class:"merch-card"+(oos?" is-oos":""),
+        onclick:(e)=>{
+          if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+          e.preventDefault();
+          openProduct(p,e.target.getAttribute&&e.target.getAttribute("data-color"));
+        }
+      },kids));
     });
   }
   $("merch-search").addEventListener("input", (e) => { view.q = e.target.value; if (products.length) renderGrid(); });
@@ -2846,7 +2952,12 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
 
   // ---------- PRODUCT DETAIL ----------
-  function openProduct(p, preferred) {
+  function openProduct(p, preferred, updateUrl = true) {
+    currentProductSlug=route.slug(p.name);
+    if(updateUrl && route.requested()!==currentProductSlug) {
+      try { history.pushState(null,"",route.href(p.name)); } catch(e) {}
+    }
+    syncProductMetadata(p);
     const colors = unique(p.variants.map((v) => v.color));
     const sameColor = (v, c) => (v.color || null) === (c || null);
     const colorOk = (c) => p.variants.some((v) => sameColor(v, c) && !isOos(v));
@@ -3052,6 +3163,13 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         el("h2", { text: p.name }),
         el("div", { class: "merch-p", text: priceVal })
       ]);
+
+      const shareFeedback=el("p",{class:"merch-share-feedback",role:"status"});
+      right.appendChild(el("button",{type:"button",class:"merch-share",text:"Copy product link",onclick:async()=>{
+        try { await navigator.clipboard.writeText(location.origin+route.href(p.name));shareFeedback.textContent="Product link copied."; }
+        catch(e) { shareFeedback.textContent="Copy the product URL from your browser address bar."; }
+      }}));
+      right.appendChild(shareFeedback);
 
       if (colors.length) {
         right.appendChild(el("div", { class: "merch-label", text: "Color" + (state.color ? ": " + state.color : "") }));
@@ -3414,9 +3532,16 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   checkoutOverlay.addEventListener("click",e=>{if(e.target===checkoutOverlay) closeShippingCheckout();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!checkoutOverlay.hidden){e.stopImmediatePropagation();closeShippingCheckout();}},true);
   function openCart() { renderCart(); $("merch-cart-overlay").hidden = false; document.body.style.overflow = "hidden"; }
-  function closeOverlay(id) {
+  function closeOverlay(id, updateUrl = true) {
+    const wasOpen = !$(id).hidden;
     $(id).hidden = true;
-    if (id === "merch-detail-overlay") galleryCtl = null;
+    if (id === "merch-detail-overlay") {
+      galleryCtl=null; currentDetail=null; currentProductSlug="";
+      if (updateUrl && wasOpen && route.requested()) {
+        try { history.replaceState(null,"","/#merch"); } catch(e) {}
+        syncProductMetadata(null);
+      }
+    }
     if ($("merch-detail-overlay").hidden && $("merch-cart-overlay").hidden) document.body.style.overflow = "";
   }
   $("merch-cart-btn").addEventListener("click", openCart);
