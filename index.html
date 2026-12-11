@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digital Guts — Official Website</title>
-<meta name="description" content="Official website of Digital Guts, an independent artist making emo rap, hyperpop, electronic, and alternative music. Listen to releases, watch music videos, and explore artwork.">
+<meta name="description" content="Official website of Digital Guts, an independent artist making emo rap, hyperpop, electronic, and alternative music. Listen to releases, watch music videos, explore artwork and shop official Digital Guts merchandise.">
 <link rel="canonical" href="https://digitalguts.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Guts">
+<meta property="og:title" content="Digital Guts — Official Music &amp; Merch">
+<meta property="og:description" content="Music, art, videos and official Digital Guts merchandise.">
+<meta property="og:url" content="https://digitalguts.org/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1206,6 +1212,28 @@ body.merch-mode .releases-section {
   .merch-drawer h2 { padding-right: 50px; }
 }
 
+
+
+/* Digital Guts shop refinement: preserve red/black, use accessible neutral body text. */
+#merch-panel, .merch-overlay { color: #e5e5e5; }
+#merch-panel .merch-small, .merch-overlay .merch-small, .merch-overlay .merch-info,
+.merch-overlay .merch-acc p, .merch-overlay .merch-acc li { color:#e5e5e5; opacity:1; letter-spacing:.015em; font-size:14px; line-height:1.65; }
+#merch-panel .merch-card .merch-img { aspect-ratio:1; overflow:hidden; }
+#merch-panel .merch-card .merch-img img { object-fit:contain; }
+#merch-panel .merch-card .merch-name { letter-spacing:.045em; }
+#merch-panel .merch-footer a, #merch-panel .merch-footer span { color:#e0e0e0; font-size:13px; }
+#merch-panel :is(a,button,input,select):focus-visible, .merch-overlay :is(a,button,input,select,summary):focus-visible { outline:2px solid #fff!important; outline-offset:3px; }
+.merch-overlay .dg-shipping-form label,.merch-overlay .dg-payment-methods legend { color:#fff; }
+.dg-shipping-summary { border:1px solid #393939; padding:18px; margin:12px 0; }
+.dg-shipping-summary .merch-total { gap:12px; padding:9px 0; border-bottom:1px solid #282828; color:#fff; }
+.dg-shipping-summary .merch-total:last-child { border-bottom:0; font-weight:700; }
+.dg-verification { max-width:100%; min-width:0; margin:.5rem 0; }
+.dg-loading::before { content:""; display:inline-block; width:14px; height:14px; vertical-align:middle; margin-right:10px; border:2px solid #555; border-top-color:#ff0000; border-radius:50%; animation:dg-spin .8s linear infinite; }
+@keyframes dg-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce){ .dg-loading::before { animation:none; } }
+@media(max-width:600px){ .dg-shipping-form input,.dg-shipping-form select { font-size:16px!important; min-height:44px; } .dg-checkout-actions button { min-height:44px; } #merch-panel .merch-card .merch-name { line-height:1.4; } .dg-shipping-summary{padding:12px;} }
+@media(pointer:coarse){ #merch-panel *, .merch-overlay * { cursor:auto!important; } }
+
 </style>
 </head>
 
@@ -1400,7 +1428,7 @@ body.merch-mode .releases-section {
               </select>
               <button type="button" class="merch-cart-btn" id="merch-cart-btn">Cart (<span id="merch-cart-count">0</span>)</button>
             </div>
-            <div class="merch-status" id="merch-status">Loading&hellip;</div>
+            <div class="merch-status" id="merch-status" role="status" aria-live="polite">Loading merchandise&hellip;</div>
             <div class="merch-grid" id="merch-grid" aria-label="Products"></div>
           </section>
         </div>
@@ -2320,12 +2348,13 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   </div>
 </div>
 <script src="/store-config.js"></script>
+<script src="/dg-security.js"></script>
 <script>
 (() => {
   const STORE = window.DG_STORE || {};
   const API = "https://dry-leaf-094d.digitalguts15.workers.dev";
   const CART_KEY = "dg_cart_v1";
-  // The Worker controls test/live mode and defaults to test.
+  // The public storefront accepts verified live payments only.
   const CHECKOUT_READY = true;
   const POPULAR_ORDER = STORE.popularOrder || [];
   const CATEGORY_OVERRIDES = STORE.categoryOverrides || {};
@@ -2509,15 +2538,23 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   async function load() {
     if (loaded) return;
     loaded = true;
+    $("merch-status").classList.add("dg-loading");
+    $("merch-status").hidden=false;
+    $("merch-status").textContent="Loading merchandise…";
     try {
       products = (await fetchProducts()).filter((p) => p.variants && p.variants.length && p.minPrice > 0);
       products.forEach((p) => p.variants.forEach((v) => { v.size = fixText(v.size); v.color = fixText(v.color); }));
       products.forEach((p, i) => { p._i = i; p.category = categoryOf(p); });
-      if (!products.length) { $("merch-status").textContent = "Merch is coming soon."; return; }
+      if (!products.length) { $("merch-status").classList.remove("dg-loading"); $("merch-status").textContent = "No products are available right now. Please check back soon."; return; }
+      const list=document.createElement("script");
+      list.type="application/ld+json";list.id="dg-merch-catalog-schema";
+      list.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList",name:"Digital Guts official merchandise",itemListElement:products.map((p,index)=>({"@type":"ListItem",position:index+1,item:{"@type":"Product",name:p.name,brand:{"@type":"Brand",name:"Digital Guts"},...(typeof p.thumbnail==="string"&&p.thumbnail.startsWith("https://")?{image:p.thumbnail}:{})}}))});
+      document.getElementById(list.id)?.remove();document.head.appendChild(list);
       renderCats();
       renderGrid();
     } catch (e) {
       loaded = false;
+      $("merch-status").classList.remove("dg-loading");
       $("merch-status").hidden = false;
       $("merch-status").textContent = "The shop couldn't load right now. Please try again in a moment.";
     }
@@ -2564,6 +2601,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   function renderGrid() {
     const grid = $("merch-grid");
     const status = $("merch-status");
+    status.classList.remove("dg-loading");
     grid.textContent = "";
     const terms = view.q.toLowerCase().split(/\s+/).filter(Boolean);
     const shown = sorted(products.filter((p) => {
@@ -3140,18 +3178,17 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     checkoutOverlay.hidden = false;
     document.body.style.overflow = "hidden";
     checkoutRoot.replaceChildren(el("p",{class:"merch-small",role:"status",text:"Checking checkout availability…"}));
-    let mode;
+    let mode, sitekey;
     try {
-      const response=await fetch(API+"/store-mode",{cache:"no-store"});
-      const data=await response.json();
-      if(!response.ok||!["test","live"].includes(data.mode))throw new Error("Checkout is temporarily closed. Please try again later.");
-      mode=data.mode;
+      const data=await window.DG_SECURITY.config();
+      if(data.mode!=="live"||!data.turnstileSiteKey)throw new Error("Checkout is temporarily unavailable.");
+      mode="live";sitekey=data.turnstileSiteKey;
     }catch(e){
       if(generation===checkoutGeneration) checkoutRoot.replaceChildren(el("p",{class:"merch-small",role:"status",text:"Checkout is temporarily unavailable. Please try again later."}));
       return;
     }
     if(generation!==checkoutGeneration)return;
-    const isTest=mode==="test";
+    const isTest=false; // Public checkout only accepts live Stripe sessions.
     checkoutRoot.textContent="";
     const form = el("form", {class:"dg-shipping-form"});
     const controls = {};
@@ -3161,7 +3198,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       form.appendChild(el("label",{for:input.id,text:label}));
       form.appendChild(input);
     }
-    form.appendChild(el("p",{class:"merch-small",text:isTest?"TEST MODE — use a sample shipping address and a Stripe test card. No real payment or order will be made.":"Enter your actual shipping address. This checkout charges real money."}));
+    form.appendChild(el("p",{class:"merch-small",text:"Secure checkout powered by Stripe. Enter your delivery details to see shipping and tax before payment."}));
     field("name","Full name",{required:true,maxlength:100,autocomplete:"shipping name"});
     field("email","Email",{type:"email",required:true,maxlength:254,autocomplete:"email"});
     field("address1","Street address",{required:true,maxlength:150,autocomplete:"shipping address-line1"});
@@ -3212,7 +3249,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     form.appendChild(payment);
     const submit = el("button",{type:"submit",class:"merch-primary",text:"Calculate shipping & tax"});
     const message = el("p",{class:"merch-msg",role:"status"});
-    form.append(submit,message,el("p",{class:"merch-small"},[
+    const verification=el("div",{class:"dg-verification","aria-label":"Checkout security verification"});
+    form.append(verification,submit,message,el("p",{class:"merch-small"},[
       document.createTextNode("Need help? "),
       el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
     ]));
@@ -3223,7 +3261,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       if (submit.disabled) return;
       submit.disabled=true;
       Array.from(form.elements).forEach(control=>{ if(control!==submit) control.disabled=true; });
-      message.textContent="Checking current prices and shipping with Printful…";
+      message.textContent="Preparing your order…";
       saveDraft();
       const recipient = Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value.trim()]));
       const paymentChoice = paymentPreference;
@@ -3231,16 +3269,20 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const payload=JSON.stringify({items,recipient,paymentChoice});
       if (payload!==lastPayload || !attemptId) { attemptId=crypto.randomUUID(); lastPayload=payload; }
       try {
+        message.textContent="Verifying checkout security…";
+        const turnstileToken=await window.DG_SECURITY.token(verification,"checkout",sitekey);
+        if(generation!==checkoutGeneration)return;
+        message.textContent="Calculating shipping and tax…";
         const response=await fetch(API+"/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({items,recipient,attemptId,paymentChoice,mode})});
+          body:JSON.stringify({items,recipient,attemptId,paymentChoice,mode,turnstileToken})});
         const data=await response.json();
         if (!response.ok) throw new Error(data.error || "Shipping could not be calculated.");
-        if (data.test!==isTest || !String(data.publishableKey).startsWith(isTest?"pk_test_":"pk_live_") || !data.clientSecret) throw new Error("Checkout mode changed. Close checkout and reopen it.");
+        if (data.test!==false || !String(data.publishableKey).startsWith("pk_live_") || !data.clientSecret) throw new Error("Checkout mode changed. Close checkout and reopen it.");
         if (generation!==checkoutGeneration) return;
         await loadStripe();
         if (generation!==checkoutGeneration) return;
         const summary = el("div",{class:"dg-shipping-summary"});
-        summary.appendChild(el("p",{class:"merch-small",text:isTest?"TEST MODE — no real charge or shipment.":"LIVE CHECKOUT — real payment and shipment."}));
+        summary.appendChild(el("p",{class:"merch-small",text:"Order summary · Secure payment"}));
         summary.appendChild(el("p",{class:"merch-small",text:"Shipping to: "+[recipient.address1,recipient.address2,recipient.city,recipient.state_code,recipient.zip,recipient.country_code].filter(Boolean).join(", ")}));
         data.items.forEach(item=>summary.appendChild(el("div",{class:"merch-small",text:item.qty+" × "+item.name+" — "+money(item.price*item.qty/100,"USD")})));
         const adjustment = data.adjustment ?? 0;
@@ -3250,7 +3292,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         if (adjustment > 0) breakdown.push(["Destination cost adjustment",adjustment]);
         breakdown.push(["Sales tax",tax],["Total (USD)",data.total]);
         breakdown.forEach(([label,value])=>summary.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
-        summary.appendChild(el("p",{class:"merch-small",text:"Includes standard shipping and an allowance for processing the shipping charge. A destination cost adjustment, when shown, covers estimated fulfillment, regional costs, supplier taxes and payment fees that would otherwise exceed the total. Import duties or taxes may apply."+(isTest?" Sales tax is simulated in Stripe Sandbox.":"")}));
+        summary.appendChild(el("p",{class:"merch-small",text:"Standard delivery is included in the shipping & handling amount. Any destination cost adjustment covers additional fulfillment costs and fees. International import charges may apply."}));
         summary.appendChild(el("p",{class:"merch-small"},[
           document.createTextNode("Need help? "),
           el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
@@ -3306,15 +3348,15 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           const emailStatus=el("p",{class:"merch-small",role:"status"});
           function setEmailStatus(status){
             const messages={
-              accepted:isTest?"Test receipt accepted for delivery to digitalguts15@gmail.com.":"Receipt accepted for delivery to your checkout email.",
-              pending:isTest?"Test receipt email is being processed for digitalguts15@gmail.com.":"Your receipt email is being processed.",
-              not_configured:"Email delivery is not configured yet. Your receipt is shown below.",
+              accepted:"Your receipt has been queued for delivery to your checkout email.",
+              pending:"Your receipt email is being processed.",
+              not_configured:"Your receipt is available below. Contact us if you need another copy.",
               manual_review:"Receipt email requires review. Your receipt is shown below."
             };
             emailStatus.textContent=messages[status]||messages.not_configured;
           }
           setEmailStatus(receipt.emailStatus);
-          const completed=[el("h3",{text:"Thank you for your order!"}),el("p",{class:"merch-small",text:isTest?"TEST PAYMENT SUCCESSFUL — no actual charge or shipment.":"PAYMENT SUCCESSFUL — your order is being processed."}),
+          const completed=[el("h3",{text:"Thank you for your order!"}),el("p",{class:"merch-small",text:"Payment successful. Your order is being processed."}),
             el("p",{class:"merch-small",text:"Save your order code for tracking and support."}),
             el("p",{class:"merch-small",text:receipt.orderId,style:"user-select:all;overflow-wrap:anywhere;font-size:16px"})];
           const copied=el("p",{class:"merch-small",role:"status"});
