@@ -2403,11 +2403,16 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   const sideUrl = (p, color, side) => {
     // Crop top uses the exact black front/back artwork files regardless of variant labels.
     if (/\bcrop[\s-]+top\b/i.test(p.name)) return "images/digital-guts-crop-top-black-" + side + ".jpg";
-    return "images/" + slugify(p.name) + (color ? "-" + slugify(color) : "") + "-" + side + ".jpg";
+    return "images/" + slugify(p.name) + (color ? "-" + slugify(color) : "") + "-" + side + (isDogShirt(p) ? ".png" : ".jpg");
   };
   // Products that show a front picture first and a back picture with an arrow (editable in store-config.js)
   const FRONT_BACK = (STORE.frontBack || ["Digital Guts Album Hoodie", "Digital Guts Crop Top"]).map((n) => n.toLowerCase());
-  const hasSides = (p) => /\bcrop[\s-]+top\b/i.test(p.name) || FRONT_BACK.indexOf(p.name.toLowerCase()) !== -1;
+  const isAlbumShirt = (p) => slugify(p.name) === "digital-guts-album-t-shirt";
+  const hasAlbumShirtPhotos = (p, color) => isAlbumShirt(p) && ["black", "silver", "white"].includes(slugify(color));
+  const isDogShirt = (p) => slugify(p.name) === "digital-guts-dog-t-shirt";
+  const hasDogShirtPhotos = (p, color) => isDogShirt(p) && ["black", "silver", "white"].includes(slugify(color));
+  const hasCustomShirtPhotos = (p, color) => hasAlbumShirtPhotos(p, color) || hasDogShirtPhotos(p, color);
+  const hasSides = (p) => !isDogShirt(p) && (isAlbumShirt(p) || /\bcrop[\s-]+top\b/i.test(p.name) || FRONT_BACK.indexOf(p.name.toLowerCase()) !== -1);
   // Products where you supply your own pictures: "product" = one picture, "size" = one per size, "color" = one per color
   const CUSTOM = STORE.customPictures || { "Digital Guts Sticker": "product", "Dog Poster": "size" };
   const sizeSlug = (t) => slugify(String(t || "").toLowerCase().replace(/\u00d7/g, "x").replace(/[\u2033\u2032"']/g, ""));
@@ -2425,7 +2430,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
   // The best picture we have for a color or size: your own pictures first, then Printful's.
   function bestImage(p, v, color) {
-    if (hasSides(p)) { const fu = sideUrl(p, color, "front"); if (imgCache[fu] === true) return found(fu); }
+    if (hasSides(p) || hasDogShirtPhotos(p, color)) { const fu = sideUrl(p, color, "front"); if (imgCache[fu] === true) return found(fu); }
     const cu = customUrl(p, v); if (cu && imgCache[cu] === true) return found(cu);
     return pickImage(p, v, color);
   }
@@ -2521,8 +2526,11 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const avail = inStock(p);
       const oos = avail.length === 0;
       // If the first option is sold out, show a color/size you CAN order instead.
-      const imgSrc = oos ? (p.thumbnail || pickImage(p, p.variants[0], p.variants[0].color))
-                         : pickImage(p, avail[0], avail[0].color);
+      const cardVariant = oos ? p.variants[0] : avail[0];
+      const imgSrc = hasCustomShirtPhotos(p, cardVariant.color)
+        ? found(sideUrl(p, cardVariant.color, "front"))
+        : oos ? (p.thumbnail || pickImage(p, p.variants[0], p.variants[0].color))
+              : pickImage(p, avail[0], avail[0].color);
       let cardSrc = imgSrc;
       const img = retryImg(el("img", { src: imgSrc, alt: p.name, loading: "lazy", decoding: "async" }));
       const dogPosterCard = /\bdog poster\b/i.test(p.name);
@@ -2539,7 +2547,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         if (imgCache[cu] === true) { cardSrc = found(cu); img.src = cardSrc; }
         else probeImg(cu, () => { cardSrc = found(cu); img.src = cardSrc; });
       }
-      if (!fixedCard && !oos && hasSides(p)) {
+      if (!fixedCard && !oos && (hasSides(p) || hasDogShirtPhotos(p, cardVariant.color))) {
         const fu = sideUrl(p, avail[0].color, "front");
         if (imgCache[fu] === true) { cardSrc = found(fu); img.src = cardSrc; }
         else probeImg(fu, () => { cardSrc = found(fu); img.src = cardSrc; });
@@ -2562,8 +2570,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           const c = e.target.getAttribute && e.target.getAttribute("data-color");
           if (!c) return;
           const v = p.variants.find((x) => x.color === c && !isOos(x)) || p.variants.find((x) => x.color === c);
-          img.src = fixedCard ? cardSrc : pickImage(p, v, c);
-          if (!fixedCard && hasSides(p)) {
+          img.src = fixedCard ? cardSrc : hasCustomShirtPhotos(p, c) ? found(sideUrl(p, c, "front")) : pickImage(p, v, c);
+          if (!fixedCard && (hasSides(p) || hasDogShirtPhotos(p, c))) {
             const fu = sideUrl(p, c, "front");
             if (imgCache[fu] === true) img.src = found(fu);
             else probeImg(fu, () => { if (hoverColor === c) img.src = found(fu); });
@@ -2674,6 +2682,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     ["peeve-the-world-flag", "flag"],
     ["digital-guts-logo-socks", "socks"],
     ["digital-guts-crop-top", "crop"],
+    ["digital-guts-teddy-bear", "teddy"],
     ["digital-guts-teddy-bear-with-a-t-shirt", "teddy"],
     ["cuffed-beanie", "beanie"],
     ["digital-guts-cuffed-beanie", "beanie"]
@@ -2763,7 +2772,14 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 
     // Pictures for the current color: the main one, any extras from Printful, and any you add in store-config.js
     function galleryFor(v, color) {
-      if (/\bcrop[\s-]+top\b/i.test(p.name)) {
+      // The Dog T-shirt is intentionally front-only, even if other views exist.
+      if (isDogShirt(p)) {
+        if (!hasDogShirtPhotos(p, color)) return [pickImage(p, v, color)];
+        const front = sideUrl(p, color, "front");
+        probeImg(front, rerender);
+        return [imgCache[front] === false ? pickImage(p, v, color) : found(front)];
+      }
+      if (/\bcrop[\s-]+top\b/i.test(p.name) || hasAlbumShirtPhotos(p, color)) {
         const front = sideUrl(p, color, "front");
         const back = sideUrl(p, color, "back");
         probeImg(front, rerender);
