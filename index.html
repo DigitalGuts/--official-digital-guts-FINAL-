@@ -1134,6 +1134,10 @@ body.merch-mode .releases-section {
 .merch-size-table td { color: #e6e6e6; }
 .merch-size-unit { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
 .merch-size-unit button { padding: 5px 10px; }
+.merch-size-unit button[aria-selected="true"] { background: var(--red); color: #000; border-color: var(--red); }
+.merch-size-unit button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.merch-size-guide [role="tabpanel"][hidden] { display: none !important; }
+.merch-size-guide .merch-size-note { margin: 14px 0 0; font-size: 12px; }
 .merch-size-diagram { display: block; max-width: 100%; max-height: 270px; object-fit: contain; margin: 10px 0; background: #fff; }
 
 
@@ -2601,126 +2605,140 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
 
 
-  // ---------- SIZE GUIDE (supplier data for the actual synced product) ----------
-  const sizeGuideCache = new Map();
-  function getSizeGuide(p) {
-    const id = String(p.id);
-    if (!/^\d+$/.test(id)) return Promise.reject(new Error("Invalid product"));
-    if (!sizeGuideCache.has(id)) {
-      const request = fetch(API + "/size-guide/" + encodeURIComponent(id))
-        .then(async (res) => {
-          if (!res.ok) throw new Error("Size guide unavailable");
-          const data = await res.json();
-          if (!Array.isArray(data.guides)) throw new Error("Invalid size guide");
-          if (data.partial) sizeGuideCache.delete(id);
-          return data;
-        }).catch((err) => { sizeGuideCache.delete(id); throw err; });
-      sizeGuideCache.set(id, request);
+  // ---------- SIZE GUIDE (manufacturer measurements supplied by the store owner) ----------
+  const MANUAL_SIZE_GUIDES = {
+    hoodie: {
+      columns: ["Length", "Width"],
+      diagram: "https://files.cdn.printful.com/upload/product-measure/9d/9dbc1c840b00d6c6627be881f542bcdf_l?v=1789642150",
+      instructions: [
+        ["A — Length", "Place the end of a measuring tape beside the collar at the top of the garment (high point shoulder). Pull the tape to the bottom of the item."],
+        ["B — Width", "Place the end of a measuring tape at one side of the chest area and pull the tape across to the other side of the product."]
+      ],
+      inches: [["XS","26","19"],["S","27","20"],["M","28","21"],["L","29","23"],["XL","30","25"],["2XL","31","26 ½"],["3XL","32","28"],["4XL","33","30"]],
+      cm: [["XS","66","48.3"],["S","68.6","50.8"],["M","71","53.3"],["L","73.7","58.4"],["XL","76.2","63.5"],["2XL","78.7","67.3"],["3XL","81.3","71"],["4XL","83.8","76.2"]]
+    },
+    hat: {
+      columns: ["A / Head circumference", "B / Crown height", "C / Visor length", "D / Visor width"],
+      diagram: "https://files.cdn.printful.com/upload/product-measure/ef/ef69ced76613429c53874916d43a5bac_l?v=1796731752",
+      inches: [["One size","20 ½ - 24 ⅜","4 ¾","3 ⅛","7 ½"]],
+      cm: [["One size","52 - 62","12","8","19"]]
+    },
+    tshirt: {
+      columns: ["Length", "Width"],
+      diagram: "https://files.cdn.printful.com/upload/product-measure/e6/e6ab5ac32761974387a1350fe576666e_l?v=1652962719",
+      instructions: [
+        ["A — Length", "Place the end of the tape beside the collar at the top of the tee (Highest Point Shoulder). Pull the tape measure to the bottom of the shirt."],
+        ["B — Width", "Place the end of the tape at the seam under the sleeve and pull the tape measure across the shirt to the seam under the opposite sleeve."]
+      ],
+      inches: [["XS","27","16 ½"],["S","28","18"],["M","29","20"],["L","30","22"],["XL","31","24"],["2XL","32","26"],["3XL","33","28"],["4XL","34","30"],["5XL","35","32"]],
+      cm: [["XS","68.6","42"],["S","71","45.7"],["M","73.7","50.8"],["L","76.2","56"],["XL","78.7","61"],["2XL","81.3","66"],["3XL","83.8","71"],["4XL","86.4","76.2"],["5XL","89","81.3"]]
+    },
+    flag: {
+      columns: ["A / Width","B / Length"],
+      diagram: "https://files.cdn.printful.com/upload/product-measure/b3/b30f4f64fc430f42c23234d8a87793bc_l?v=1709217229",
+      inches: [["One size","34 ½","56"]],
+      cm: [["One size","87.6","142.2"]]
+    },
+    socks: {
+      columns: ["US women shoe size","US men shoe size"],
+      note: "US shoe sizes are the same in both tabs.",
+      inches: [["S/M","7 - 10","6 - 8"],["L/XL","10 - 13","9 - 12"]],
+      cm: [["S/M","7 - 10","6 - 8"],["L/XL","10 - 13","9 - 12"]]
+    },
+    crop: {
+      columns: ["A / ½ Chest width","B / Length"],
+      diagram: "https://files.cdn.printful.com/upload/product-measure/d1/d1f9a11982e04f3225419a38c92c1de2_l?v=1672921307",
+      inches: [["XS","14 ⅝","16 ⅞"],["S","15 ⅜","17 ⅜"],["M","16 ⅛","17 ¾"],["L","17 ¾","18 ⅛"],["XL","19 ¼","18 ½"]],
+      cm: [["XS","37","43"],["S","39","44"],["M","41","45"],["L","45","46"],["XL","49","47"]]
+    },
+    teddy: {
+      columns: ["Sitting height","Weight"],
+      inches: [["One size","9.5″","9.21 oz."]],
+      cm: [["One size","24.13 cm","0.26 kg"]]
+    },
+    beanie: {
+      columns: ["A","B","C","D"],
+      diagram: "https://files.cdn.printful.com/upload/product-measure/9d/9d9615d8d71a777b7c6cff9048274964_l?v=1796218255",
+      inches: [["One size","20 ¾ - 23","8 ⅝","3","8 ⅛"]],
+      cm: [["One size","52.7 - 58.4","22","7.5","20.5"]]
     }
-    return sizeGuideCache.get(id);
-  }
-  function guideSizeKey(s) {
-    return fixText(String(s || "")).trim().toUpperCase().replace(/\s+/g, "")
-      .replace(/^XXL$/, "2XL").replace(/^XXXL$/, "3XL")
-      .replace(/^XXXXL$/, "4XL").replace(/^XXXXXL$/, "5XL");
-  }
-  function guideText(html) {
-    // Supply text only; never insert upstream HTML into the storefront.
-    const plain = String(html || "").replace(/<\/(p|h[1-6]|li|div)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "");
-    const decoder = document.createElement("textarea");
-    decoder.innerHTML = plain.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return decoder.value.replace(/\\n/g, "\n").split(/\n+/).map(s => s.trim()).filter(Boolean);
-  }
-  function guideValue(v) {
-    if (!v) return "—";
-    if (v.value != null && String(v.value).trim() !== "") return String(v.value);
-    if (v.min_value != null && v.max_value != null) return String(v.min_value) + "–" + String(v.max_value);
-    return String(v.min_value ?? v.max_value ?? "—");
-  }
+  };
+  const GUIDE_BY_PRODUCT = new Map([
+    ["digital-guts-album-hoodie", "hoodie"],
+    ["digital-guts-dog-hoodie", "hoodie"],
+    ["peeve-the-world-hoodie", "hoodie"],
+    ["digital-guts-hat", "hat"],
+    ["peeve-the-world-t-shirt", "tshirt"],
+    ["digital-guts-album-t-shirt", "tshirt"],
+    ["digital-guts-dog-t-shirt", "tshirt"],
+    ["peeve-the-world-flag", "flag"],
+    ["digital-guts-logo-socks", "socks"],
+    ["digital-guts-crop-top", "crop"],
+    ["digital-guts-teddy-bear-with-a-t-shirt", "teddy"],
+    ["cuffed-beanie", "beanie"],
+    ["digital-guts-cuffed-beanie", "beanie"]
+    // Dog Poster, Digital Guts Logo Sticker and Digital Guts Sticker intentionally have no guide.
+  ]);
+  let guideSequence = 0;
   function buildSizeGuide(p) {
+    const guide = MANUAL_SIZE_GUIDES[GUIDE_BY_PRODUCT.get(slugify(p.name))];
+    if (!guide) return null;
     const root = el("div", { class: "merch-size-guide" });
-    const sizes = sortSizes(unique(p.variants.map(v => v.size)));
-    const options = el("p", { text: "Sizes offered: " + (sizes.length ? sizes.join(" · ") : "One size / no size selection") });
-    root.appendChild(options);
-    const status = el("p", { role: "status", text: "Loading the manufacturer’s size guide…" });
-    const charts = el("div", {});
-    root.appendChild(status); root.appendChild(charts);
-    let started = false;
-    let unit = "inches";
-    let data = null;
-    const fallback = () => {
-      // Explicit dimensions in the product's size labels remain useful for posters and stickers.
-      const dims = sizes.filter(s => /\d\s*[″"′]?\s*[×x]\s*\d/i.test(s) || /[″′"]|\bcm\b|\binches\b/i.test(s));
-      if (dims.length) {
-        const wrap = el("div", { class: "merch-size-scroll" });
-        const table = el("table", { class: "merch-size-table", "aria-label": "Product dimensions" });
-        table.appendChild(el("thead", {}, [el("tr", {}, [el("th", { scope: "col", text: "Size / dimensions" })])]));
-        table.appendChild(el("tbody", {}, dims.map(s => el("tr", {}, [el("td", { text: s })]))));
-        wrap.appendChild(table); charts.appendChild(wrap);
-      }
-      charts.appendChild(el("p", { text: "For measurements not listed here, contact us before ordering." }));
-      charts.appendChild(el("a", { href: "mailto:digitalguts15@gmail.com", text: "digitalguts15@gmail.com" }));
-    };
-    function renderCharts() {
-      charts.textContent = "";
-      const groups = data.guides || [];
-      const validTables = groups.flatMap(g => (g.tables || []).filter(t => Array.isArray(t.measurements) && t.measurements.length));
-      const availableUnits = ["inches", "cm"].filter(u => validTables.some(t => t.unit === u));
-      if (availableUnits.length && !availableUnits.includes(unit)) unit = availableUnits[0];
-      if (availableUnits.length > 1) {
-        charts.appendChild(el("div", { class: "merch-size-unit", "aria-label": "Measurement units" },
-          availableUnits.map(u => el("button", { type: "button", class: "merch-opt", "aria-pressed": String(unit === u),
-            text: u === "inches" ? "INCHES" : "CM", onclick: () => { unit = u; renderCharts(); charts.querySelector('[aria-pressed="true"]')?.focus(); } }))));
-      }
-      let rendered = 0;
-      const names = { measure_yourself: "Body measurements", product_measure: "Product measurements", international: "International size conversion" };
-      groups.forEach(g => {
-        const offered = new Set((g.sizes || []).map(guideSizeKey).filter(Boolean));
-        let groupShown = false;
-        for (const t of (g.tables || [])) {
-          if (t.type !== "international" && t.unit !== unit && t.unit && availableUnits.includes(t.unit)) continue;
-          const measurements = (t.measurements || []).filter(m => Array.isArray(m.values) && m.values.length);
-          if (!measurements.length) continue;
-          const foundSizes = unique(measurements.flatMap(m => m.values.map(v => String(v.size || "")).filter(Boolean)));
-          const rows = sortSizes(foundSizes.filter(s => !offered.size || offered.has(guideSizeKey(s))));
-          if (!rows.length) continue;
-          if (!groupShown && groups.length > 1) {
-            charts.appendChild(el("h4", { text: "Sizes: " + ((g.sizes || []).join(" · ") || rows.join(" · ")) }));
-            groupShown = true;
-          }
-          const label = (names[t.type] || "Size measurements") + (t.type !== "international" && t.unit ? " (" + (t.unit === "inches" ? "in" : t.unit) + ")" : "");
-          charts.appendChild(el("h4", { text: label }));
-          const table = el("table", { class: "merch-size-table", "aria-label": label });
-          table.appendChild(el("thead", {}, [el("tr", {}, [el("th", { scope: "col", text: "Size" }), ...measurements.map(m => el("th", { scope: "col", text: String(m.type_label || "Measurement") }))])]));
-          table.appendChild(el("tbody", {}, rows.map(s => el("tr", {}, [el("th", { scope: "row", text: s }), ...measurements.map(m => el("td", { text: guideValue(m.values.find(v => guideSizeKey(v.size) === guideSizeKey(s))) }))]))));
-          charts.appendChild(el("div", { class: "merch-size-scroll", tabindex: "0", "aria-label": label + " table" }, [table]));
-          for (const line of guideText(t.description)) charts.appendChild(el("p", { text: line }));
-          if (t.image_url) {
-            try {
-              const u = new URL(t.image_url);
-              if (u.protocol === "https:" && (u.hostname === "printful.com" || u.hostname.endsWith(".printful.com"))) {
-                charts.appendChild(el("img", { class: "merch-size-diagram", src: u.href, alt: label + " measuring diagram", loading: "lazy" }));
-              }
-            } catch (_) {}
-          }
-          for (const line of guideText(t.image_description)) charts.appendChild(el("p", { text: line }));
-          rendered++;
+    const id = "dg-size-" + (++guideSequence);
+    const units = ["inches", "cm"];
+    const labels = ["Inches", "Centimeters"];
+    const tabs = el("div", { class: "merch-size-unit", role: "tablist", "aria-label": "Measurement units" });
+    const tabButtons = [];
+    const tabPanels = [];
+    function selectUnit(index, moveFocus = false) {
+      tabButtons.forEach((button, i) => {
+        button.setAttribute("aria-selected", String(i === index));
+        button.tabIndex = i === index ? 0 : -1;
+        tabPanels[i].hidden = i !== index;
+      });
+      if (moveFocus) tabButtons[index].focus();
+    }
+    units.forEach((unit, i) => {
+      const tabId = id + "-tab-" + unit;
+      const panelId = id + "-panel-" + unit;
+      const button = el("button", {
+        type: "button", class: "merch-opt", role: "tab", id: tabId,
+        "aria-controls": panelId, "aria-selected": String(i === 0),
+        tabindex: i === 0 ? "0" : "-1", text: labels[i],
+        onclick: () => selectUnit(i),
+        onkeydown: e => {
+          const next = e.key === "ArrowRight" ? (i + 1) % units.length :
+            e.key === "ArrowLeft" ? (i + units.length - 1) % units.length :
+            e.key === "Home" ? 0 : e.key === "End" ? units.length - 1 : null;
+          if (next === null) return;
+          e.preventDefault(); e.stopPropagation(); selectUnit(next, true);
         }
       });
-      status.textContent = rendered ? (data.partial ? "Some supplier measurements are temporarily unavailable." : "Measurements supplied by the manufacturer.") : "No detailed manufacturer size chart is available for this product.";
-      if (!rendered || data.partial) fallback();
+      tabButtons.push(button);
+      tabs.appendChild(button);
+      const pane = el("div", { role: "tabpanel", id: panelId, "aria-labelledby": tabId, hidden: i !== 0 });
+      const table = el("table", { class: "merch-size-table", "aria-label": "Size chart — " + labels[i] });
+      table.appendChild(el("thead", {}, [el("tr", {}, ["Size label", ...guide.columns].map(text => el("th", { scope: "col", text })))]));
+      table.appendChild(el("tbody", {}, guide[unit].map(row => el("tr", {}, [
+        el("th", { scope: "row", text: row[0] }),
+        ...row.slice(1).map(text => el("td", { text }))
+      ]))));
+      pane.appendChild(el("div", { class: "merch-size-scroll", tabindex: "0", "aria-label": labels[i] + " size chart" }, [table]));
+      tabPanels.push(pane);
+    });
+    root.appendChild(tabs);
+    tabPanels.forEach(pane => root.appendChild(pane));
+    if (guide.note) root.appendChild(el("p", { text: guide.note }));
+    if (guide.diagram) {
+      root.appendChild(el("h4", { text: "Product measurements" }));
+      root.appendChild(el("img", { class: "merch-size-diagram", src: guide.diagram, alt: p.name + " measurement diagram", loading: "lazy", decoding: "async" }));
     }
-    function load() {
-      if (started) return;
-      started = true;
-      getSizeGuide(p).then(result => { data = result; renderCharts(); })
-        .catch(() => {
-          status.textContent = "The manufacturer’s detailed size chart could not be loaded right now.";
-          charts.textContent = ""; fallback();
-          charts.appendChild(el("button", { type: "button", class: "merch-opt", text: "Retry size guide", onclick: () => { started = false; status.textContent = "Loading the manufacturer’s size guide…"; charts.textContent = ""; load(); } }));
-        });
-    }
-    return { root, load };
+    (guide.instructions || []).forEach(([title, text]) => {
+      root.appendChild(el("h4", { text: title }));
+      root.appendChild(el("p", { text }));
+    });
+    root.appendChild(el("p", { class: "merch-size-note", text: 'Product measurements may vary by up to 2" (5 cm).' }));
+    return { root };
   }
 
   // ---------- PRODUCT DETAIL ----------
@@ -2837,7 +2855,9 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const open = new Set(first ? ["desc"] : Array.from(acc.querySelectorAll("details[open]")).map((d) => d.dataset.k));
       acc.textContent = "";
       const description = Array.isArray(info.description) && info.description.length ? info.description : defaultDescription;
-      const secs = [["size", "Size Guide", [sizeGuide.root]], ["desc", "Description", [list(description)]]];
+      const secs = [];
+      if (sizeGuide) secs.push(["size", "Size Guide", [sizeGuide.root]]);
+      secs.push(["desc", "Description", [list(description)]]);
 
       const careLines = (STORE.care || {})[info.care] || defaultCare;
       const body = [];
@@ -2873,10 +2893,6 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       secs.forEach(([k, title, content]) => {
         const d = el("details", { "data-k": k }, [el("summary", { text: title }), el("div", { class: "merch-body" }, content)]);
         if (open.has(k)) d.open = true;
-        if (k === "size") {
-          d.addEventListener("toggle", () => { if (d.open) sizeGuide.load(); });
-          if (d.open) sizeGuide.load();
-        }
         acc.appendChild(d);
       });
     }
