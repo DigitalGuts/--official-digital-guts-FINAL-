@@ -16,17 +16,189 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": "https://digitalguts.org/#artist",
-  "name": "Digital Guts",
-  "url": "https://digitalguts.org/",
-  "description": "Digital Guts is an independent music artist making emo rap, hyperpop, electronic, and alternative music.",
-  "sameAs": [
-    "https://www.instagram.com/peevetheworld/",
-    "https://open.spotify.com/artist/2a7MeWLhOfpZWJwJs1dx9Q",
-    "https://music.apple.com/us/artist/digital-guts/1895991269",
-    "https://www.youtube.com/@DigitalGuts15",
-    "https://on.soundcloud.com/3rWO5lE4peYsgQdjD4"
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://digitalguts.org/#website",
+      "url": "https://digitalguts.org/",
+      "name": "Digital Guts",
+      "publisher": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://digitalguts.org/#webpage",
+      "url": "https://digitalguts.org/",
+      "name": "Digital Guts — Official Website",
+      "isPartOf": {
+        "@id": "https://digitalguts.org/#website"
+      },
+      "mainEntity": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "mentions": [
+        {
+          "@id": "https://digitalguts.org/music/three-definitions-of-love/#recording"
+        },
+        {
+          "@id": "https://digitalguts.org/music/flies/#recording"
+        },
+        {
+          "@id": "https://digitalguts.org/music/digital-guts/#album"
+        },
+        {
+          "@id": "https://digitalguts.org/music/broken/#recording"
+        },
+        {
+          "@id": "https://digitalguts.org/music/dreams/#recording"
+        },
+        {
+          "@id": "https://digitalguts.org/music/special-moments/#album"
+        },
+        {
+          "@id": "https://digitalguts.org/music/peaches-feat-digital-guts/#recording"
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://digitalguts.org/#artist",
+      "name": "Digital Guts",
+      "url": "https://digitalguts.org/",
+      "description": "Digital Guts is an independent recording artist and self-producing musician, born in Michigan and based in Philadelphia. Digital Guts began producing music in 2021 and officially releasing music in 2026, creating the beats and vocals independently, with influences from emo rap, hyperpop, EDM, electronic and alternative music.",
+      "sameAs": [
+        "https://www.instagram.com/peevetheworld/",
+        "https://open.spotify.com/artist/2a7MeWLhOfpZWJwJs1dx9Q",
+        "https://music.apple.com/us/artist/digital-guts/1895991269",
+        "https://www.youtube.com/@DigitalGuts15",
+        "https://on.soundcloud.com/3rWO5lE4peYsgQdjD4"
+      ],
+      "birthPlace": {
+        "@type": "AdministrativeArea",
+        "name": "Michigan, United States"
+      },
+      "homeLocation": {
+        "@type": "City",
+        "name": "Philadelphia, Pennsylvania, United States"
+      },
+      "jobTitle": "Recording artist and music producer",
+      "mainEntityOfPage": {
+        "@id": "https://digitalguts.org/#webpage"
+      }
+    },
+    {
+      "@type": "MusicRecording",
+      "@id": "https://digitalguts.org/music/three-definitions-of-love/#recording",
+      "name": "Three Definitions of Love",
+      "url": "https://digitalguts.org/music/three-definitions-of-love/",
+      "image": "https://digitalguts.org/images/three-definitions-of-love.jpg",
+      "byArtist": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "datePublished": "2026-11-30",
+      "sameAs": [
+        "https://open.spotify.com/track/2dbccRRCV12QBoVsEwYb6S",
+        "https://music.apple.com/us/album/three-definitions-of-love/6836647856?i=6836647857",
+        "https://on.soundcloud.com/HfB4Vg0OVSnV9TOacX"
+      ]
+    },
+    {
+      "@type": "MusicRecording",
+      "@id": "https://digitalguts.org/music/flies/#recording",
+      "name": "Flies",
+      "url": "https://digitalguts.org/music/flies/",
+      "image": "https://digitalguts.org/images/flies.jpg",
+      "byArtist": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "datePublished": "2026-10-04",
+      "sameAs": [
+        "https://music.apple.com/us/album/flies/6809650204?i=6809650205",
+        "https://soundcloud.com/user-107745256/flies"
+      ]
+    },
+    {
+      "@type": "MusicAlbum",
+      "@id": "https://digitalguts.org/music/digital-guts/#album",
+      "name": "Digital Guts",
+      "url": "https://digitalguts.org/music/digital-guts/",
+      "image": "https://digitalguts.org/images/digital-guts-album.jpg",
+      "byArtist": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "datePublished": "2026-07-29",
+      "albumReleaseType": "https://schema.org/AlbumRelease",
+      "sameAs": [
+        "https://open.spotify.com/album/1g3aAD24rfoYUxbL4K7xbK",
+        "https://music.apple.com/us/album/digital-guts/6795856825"
+      ]
+    },
+    {
+      "@type": "MusicRecording",
+      "@id": "https://digitalguts.org/music/broken/#recording",
+      "name": "Broken",
+      "url": "https://digitalguts.org/music/broken/",
+      "image": "https://digitalguts.org/images/broken.jpg",
+      "byArtist": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "datePublished": "2026-07-29",
+      "sameAs": [
+        "https://music.apple.com/us/album/broken/6791073651?i=6791073652",
+        "https://soundcloud.com/user-107745256/broken"
+      ]
+    },
+    {
+      "@type": "MusicRecording",
+      "@id": "https://digitalguts.org/music/dreams/#recording",
+      "name": "Dreams",
+      "url": "https://digitalguts.org/music/dreams/",
+      "image": "https://digitalguts.org/images/dreams.jpg",
+      "byArtist": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "datePublished": "2026-07-29",
+      "sameAs": [
+        "https://open.spotify.com/track/0QHKYpw6T6E9ICoNalSJTR",
+        "https://music.apple.com/us/album/dreams/6791065995?i=6791065996",
+        "https://soundcloud.com/user-107745256/dreams"
+      ]
+    },
+    {
+      "@type": "MusicAlbum",
+      "@id": "https://digitalguts.org/music/special-moments/#album",
+      "name": "Special Moments",
+      "url": "https://digitalguts.org/music/special-moments/",
+      "image": "https://digitalguts.org/images/special-moments.jpg",
+      "byArtist": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "datePublished": "2026-04-30",
+      "albumReleaseType": "https://schema.org/EPRelease",
+      "sameAs": [
+        "https://open.spotify.com/album/1HC04nQqYiZhQobYckqk34",
+        "https://music.apple.com/us/album/special-moments-ep/1896001817"
+      ]
+    },
+    {
+      "@type": "MusicRecording",
+      "@id": "https://digitalguts.org/music/peaches-feat-digital-guts/#recording",
+      "name": "Peaches (feat. Digital Guts)",
+      "url": "https://digitalguts.org/music/peaches-feat-digital-guts/",
+      "image": "https://digitalguts.org/images/appears-on-peaches.jpg",
+      "contributor": {
+        "@id": "https://digitalguts.org/#artist"
+      },
+      "creditText": "tv in the gas pump featuring Digital Guts",
+      "datePublished": "2026-10-14",
+      "sameAs": [
+        "https://open.spotify.com/track/32IGN06FhieTAMCMzjhza4",
+        "https://music.apple.com/us/album/peaches-feat-digital-guts/6822996269?i=6822996270",
+        "https://on.soundcloud.com/Z2mmmhJ0p6B8J3NDjw"
+      ]
+    }
   ]
 }
 </script>
@@ -286,6 +458,11 @@ h1 {
   padding: 12px 0;
   border-bottom: 1px solid rgba(196,196,196,.18);
 }
+
+
+.release-page-link{display:block;color:inherit;text-decoration:none;}
+.release-page-link:hover{text-decoration:underline;text-decoration-color:var(--red);}
+.release-page-link:focus-visible{outline:2px solid var(--red);outline-offset:4px;}
 
 .release-title {
   margin: 0 0 5px;
@@ -1318,7 +1495,7 @@ body.merch-mode .releases-section {
       <!-- THREE DEFINITIONS OF LOVE -->
       <article class="release">
         <div>
-          <h3 class="release-title">Three Definitions of Love</h3>
+          <a class="release-page-link" href="/music/three-definitions-of-love/"><h3 class="release-title">Three Definitions of Love</h3></a>
           <div class="release-meta">2026 · Single</div>
           <div class="release-links">
             <a href="https://open.spotify.com/track/2dbccRRCV12QBoVsEwYb6S" target="_blank" rel="noopener">Spotify</a>
@@ -1333,7 +1510,7 @@ body.merch-mode .releases-section {
       <!-- FLIES -->
       <article class="release">
         <div>
-          <h3 class="release-title">Flies</h3>
+          <a class="release-page-link" href="/music/flies/"><h3 class="release-title">Flies</h3></a>
           <div class="release-meta">2026 · Single</div>
           <div class="release-links">
             <a href="https://open.spotify.com/album/24uESMMtz8nB0SQRv7WMjJ?si=D4A5l6P0TpuA7fwhd4I8XQ" target="_blank" rel="noopener">Spotify</a>
@@ -1348,7 +1525,7 @@ body.merch-mode .releases-section {
       <!-- DIGITAL GUTS ALBUM -->
       <article class="release">
         <div>
-          <h3 class="release-title">Digital Guts</h3>
+          <a class="release-page-link" href="/music/digital-guts/"><h3 class="release-title">Digital Guts</h3></a>
           <div class="release-meta">2026 · Album</div>
           <div class="release-links">
             <a href="https://open.spotify.com/album/1g3aAD24rfoYUxbL4K7xbK?si=QCN-8fbuT---zpHwfxC3tA" target="_blank" rel="noopener">Spotify</a>
@@ -1364,7 +1541,7 @@ body.merch-mode .releases-section {
       <!-- BROKEN -->
       <article class="release">
         <div>
-          <h3 class="release-title">Broken</h3>
+          <a class="release-page-link" href="/music/broken/"><h3 class="release-title">Broken</h3></a>
           <div class="release-meta">2026 · Single</div>
           <div class="release-links">
             <a href="https://open.spotify.com/album/7MbMWALjXTZMoaP1yjwrVz?si=f9D02_uoTXul2WiS6t2TLw" target="_blank" rel="noopener">Spotify</a>
@@ -1380,7 +1557,7 @@ body.merch-mode .releases-section {
       <!-- DREAMS -->
       <article class="release">
         <div>
-          <h3 class="release-title">Dreams</h3>
+          <a class="release-page-link" href="/music/dreams/"><h3 class="release-title">Dreams</h3></a>
           <div class="release-meta">2026 · Single</div>
           <div class="release-links">
             <a href="https://open.spotify.com/track/0QHKYpw6T6E9ICoNalSJTR?si=30a432ff1e6446cb" target="_blank" rel="noopener">Spotify</a>
@@ -1396,7 +1573,7 @@ body.merch-mode .releases-section {
       <!-- SPECIAL MOMENTS -->
       <article class="release">
         <div>
-          <h3 class="release-title">Special Moments</h3>
+          <a class="release-page-link" href="/music/special-moments/"><h3 class="release-title">Special Moments</h3></a>
           <div class="release-meta">2026 · EP</div>
           <div class="release-links">
             <a href="https://open.spotify.com/album/1HC04nQqYiZhQobYckqk34?si=olVVQbhETgqlqrRSOnAXJA" target="_blank" rel="noopener">Spotify</a>
@@ -1414,7 +1591,7 @@ body.merch-mode .releases-section {
         <!-- PEACHES FEATURED APPEARANCE -->
         <article class="release appears-on-release">
           <div>
-            <h3 class="release-title">Peaches (feat. Digital Guts)</h3>
+            <a class="release-page-link" href="/music/peaches-feat-digital-guts/"><h3 class="release-title">Peaches (feat. Digital Guts)</h3></a>
             <div class="release-meta">tv in the gas pump</div>
             <div class="release-links">
               <a href="https://open.spotify.com/track/32IGN06FhieTAMCMzjhza4?si=ea9a074d30a34dbe" target="_blank" rel="noopener">Spotify</a>
