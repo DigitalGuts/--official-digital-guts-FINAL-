@@ -1279,9 +1279,6 @@ body.merch-mode .releases-section {
 .merch-overlay .merch-acc summary:hover, .merch-overlay .merch-acc summary:focus-visible { color:var(--red); }
 .merch-overlay .merch-acc .merch-body h4, .merch-overlay .merch-size-table { font-size:14px; }
 .merch-overlay .merch-size-note, .merch-overlay .merch-size-guide p { font-size:14px; line-height:1.6; }
-.merch-share { background:none; color:#e0e0e0; border:1px solid #777; padding:9px 12px; font:inherit; font-size:13px; letter-spacing:.05em; text-transform:uppercase; }
-.merch-share:hover, .merch-share:focus-visible { color:var(--red); border-color:var(--red); }
-.merch-share-feedback { color:#e0e0e0; font-size:13px; line-height:1.5; margin:5px 0; }
 .dg-product-preview h1 { color:var(--red); font-size:clamp(1.5rem,3vw,2.3rem); line-height:1.2; }
 .dg-product-preview a { color:#e0e0e0; text-decoration:underline; }
 .dg-product-preview a:hover {color:var(--red);}
@@ -2946,10 +2943,6 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       root.appendChild(el("h4", { text: "Product measurements" }));
       root.appendChild(el("img", { class: "merch-size-diagram", src: guide.diagram, alt: p.name + " measurement diagram", loading: "lazy", decoding: "async" }));
     }
-    (guide.instructions || []).forEach(([title, text]) => {
-      root.appendChild(el("h4", { text: title }));
-      root.appendChild(el("p", { text }));
-    });
     root.appendChild(el("p", { class: "merch-size-note", text: 'Product measurements may vary by up to 2" (5 cm).' }));
     return { root };
   }
@@ -3166,13 +3159,6 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         el("h2", { text: p.name }),
         el("div", { class: "merch-p", text: priceVal })
       ]);
-
-      const shareFeedback=el("p",{class:"merch-share-feedback",role:"status"});
-      right.appendChild(el("button",{type:"button",class:"merch-share",text:"Copy product link",onclick:async()=>{
-        try { await navigator.clipboard.writeText(location.origin+route.href(p.name));shareFeedback.textContent="Product link copied."; }
-        catch(e) { shareFeedback.textContent="Copy the product URL from your browser address bar."; }
-      }}));
-      right.appendChild(shareFeedback);
 
       if (colors.length) {
         right.appendChild(el("div", { class: "merch-label", text: "Color" + (state.color ? ": " + state.color : "") }));
