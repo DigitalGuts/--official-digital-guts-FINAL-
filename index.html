@@ -1168,7 +1168,24 @@ body.merch-mode .releases-section {
 .merch-search { flex: 1 1 200px; text-transform: uppercase; }
 .merch-search::placeholder { color: #c4c4c4; opacity: 1; }
 .merch-search:focus, .merch-sort:focus { outline: none; border-color: #fff; color: #fff; }
-.merch-sort { flex: 0 1 auto; text-transform: uppercase; font-size: 14px; }
+/* Keep the native accessible select, with consistent arrows on all browsers. */
+.merch-sort-wrap {
+  position: relative; flex: 0 1 auto; min-width: 0; max-width: 100%; color: #f0f0f0;
+}
+.merch-sort-wrap::before, .merch-sort-wrap::after {
+  content: ""; position: absolute; right: 14px; z-index: 1;
+  width: 6px; height: 6px; pointer-events: none;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+}
+.merch-sort-wrap::before { top: calc(50% - 8px); transform: rotate(225deg); }
+.merch-sort-wrap::after { top: calc(50% + 1px); transform: rotate(45deg); }
+.merch-sort {
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  width: 100%; padding-right: 34px; text-transform: uppercase; font-size: 14px;
+}
+@media (forced-colors: active) {
+  .merch-sort-wrap { color: ButtonText; }
+}
 .merch-sort option { background: #000; color: var(--red); }
 .merch-status { margin: 24px 0; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
 .merch-grid {
@@ -1642,6 +1659,7 @@ body.merch-mode .releases-section {
             <div class="merch-head"><h2 id="merch-title">All Products</h2><span class="merch-count" id="merch-count"></span></div>
             <div class="merch-bar">
               <input type="search" class="merch-search" id="merch-search" placeholder="Search products" aria-label="Search merch" autocomplete="off" spellcheck="false">
+              <div class="merch-sort-wrap">
               <select class="merch-sort" id="merch-sort" aria-label="Sort products">
                 <option value="popular">Popularity</option>
                 <option value="az">A &ndash; Z</option>
@@ -1649,6 +1667,7 @@ body.merch-mode .releases-section {
                 <option value="low">Price: low to high</option>
                 <option value="high">Price: high to low</option>
               </select>
+              </div>
               <button type="button" class="merch-cart-btn" id="merch-cart-btn">Cart (<span id="merch-cart-count">0</span>)</button>
             </div>
             <div class="merch-status" id="merch-status" role="status" aria-live="polite">Loading merchandise&hellip;</div>
