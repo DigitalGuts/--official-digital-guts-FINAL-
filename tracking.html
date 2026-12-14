@@ -113,15 +113,22 @@
       output.textContent="";
       add("Order: "+data.orderId);
       add("Status: "+data.status);
-      if(!Array.isArray(data.shipments)||!data.shipments.length) add("No package tracking information is available yet.");
-      else data.shipments.forEach((shipment,i)=>{
-        const p=add("Package "+(i+1)+": "+shipment.carrier+" — "+(shipment.number||"Tracking available"));
+      const shipped=data.status==="Shipped"||data.status==="Partially shipped";
+      const shipments=Array.isArray(data.shipments)?data.shipments:[];
+      const trackable=shipped?shipments.filter(s=>s&&typeof s.number==="string"&&s.number.trim()):[];
+      if(!trackable.length) add(shipped?"Package tracking information is not available yet. Please check again later.":"No package tracking information is available yet. Tracking will appear once your order ships.");
+      else trackable.forEach((shipment,i)=>{
+        const p=add("Package "+(i+1)+": "+(shipment.carrier||"Carrier")+" — "+shipment.number.trim());
         if(shipment.url){
           try {const url=new URL(shipment.url);if(url.protocol==="https:"&&!url.username&&!url.password){
             const a=document.createElement("a");a.href=url.href;a.textContent=" Track package";a.target="_blank";a.rel="noopener noreferrer";p.appendChild(a);
           }}catch{}
         }
       });
+      if(trackable.length){
+        if(trackable.length<shipments.length||data.status==="Partially shipped") add("Tracking for any remaining packages will appear when available.");
+        add("Tracking updates may take time to appear after shipment. If the tracking link is not available, use the tracking number on the carrier's website.");
+      }
     } catch(e) {
       output.textContent=e.message||"Unable to complete your request. Please try again.";
     } finally {button.disabled=false;}
