@@ -53,12 +53,12 @@
     </select>
     <label for="dg-details">Describe the issue</label>
     <textarea id="dg-details" name="details" rows="5" required minlength="10" maxlength="1500" placeholder="Tell us what happened. Do not include payment card details or passwords."></textarea>
-    <p>For damaged or misprinted items, email clear photos to <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a> with your request number after submitting.</p>
+    <p>For damaged or misprinted items, email clear photos to <a href="mailto:support@digitalguts.org">support@digitalguts.org</a> with your request number after submitting.</p>
     <div id="dg-verification" aria-label="Security verification"></div>
     <button type="submit">Submit refund request</button>
     <div id="dg-support-result" class="dg-support-result" role="status" aria-live="polite"></div>
   </form>
-  <p>Need help? <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a></p>
+  <p>Need help? <a href="mailto:support@digitalguts.org">support@digitalguts.org</a></p>
   <h2>What we can help with</h2>
   <p>Contact us within 30 days of delivery if your order:</p>
   <ul>
@@ -70,7 +70,7 @@
   <h2>What we can't accept</h2>
   <p>We can't accept returns or exchanges for ordering the wrong size, change of mind, or minor color differences caused by your screen. Please check the size options and photos before you order. We also can't re-send orders delivered to an incorrect address entered at checkout.</p>
   <h2>How to make a request</h2>
-  <p>Use the form above, or email us at <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a> with:</p>
+  <p>Use the form above, or email us at <a href="mailto:support@digitalguts.org">support@digitalguts.org</a> with:</p>
   <ul>
     <li>your order number,</li>
     <li>the email you used at checkout,</li>
@@ -93,7 +93,7 @@
       <a href="/about.html">About</a>
       <a href="/privacy-policy.html">Privacy Policy</a>
       <a href="/terms-of-service.html">Terms and Conditions</a></div>
-    <div><h3>Contact</h3><a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a></div>
+    <div><h3>Contact</h3><a href="mailto:support@digitalguts.org">support@digitalguts.org</a></div>
   </footer>
   <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
 
@@ -102,7 +102,7 @@
 <script src="/dg-security.js"></script>
 <script>
 (function () {
-  var e = 'digitalguts15@gmail.com';
+  var e = 'support@digitalguts.org';
   document.querySelectorAll('[data-dg-email]').forEach(function (n) {
     if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
     
@@ -134,7 +134,7 @@
       add("Request number: "+data.requestId);
       add("Status: Pending review. No refund has been issued.");
       const p=add("Email photos or questions with your request number: ");
-      const a=document.createElement("a");a.href="mailto:digitalguts15@gmail.com";a.textContent="digitalguts15@gmail.com";p.appendChild(a);
+      const a=document.createElement("a");a.href="mailto:support@digitalguts.org";a.textContent="support@digitalguts.org";p.appendChild(a);
     } catch(e) {
       output.textContent=e.message||"Unable to complete your request. Please try again.";
     } finally {button.disabled=false;}

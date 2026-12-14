@@ -2677,7 +2677,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   // ---------- BANNER + EMAIL ----------
   if (STORE.banner) { const b = $("merch-banner"); b.textContent = STORE.banner; b.hidden = false; }
   document.querySelectorAll("#merch-panel [data-dg-email]").forEach((n) => {
-    const a = document.createElement("a"); a.href = "mailto:digitalguts15@gmail.com"; a.textContent = "digitalguts15@gmail.com";
+    const a = document.createElement("a"); a.href = "mailto:support@digitalguts.org"; a.textContent = "support@digitalguts.org";
     n.textContent = ""; n.appendChild(a);
   });
 
@@ -3252,7 +3252,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       "Your order ships to the address you enter at checkout. Delivery times depend on the item and your location, and tracking information is sent by email once your order ships. Import duties or taxes may apply to international orders."
     ];
     const defaultReturns = [
-      "If your item arrives damaged, defective, misprinted or isn't what you ordered, contact digitalguts15@gmail.com within 30 days of delivery with your order number and photos, and we'll review your request.",
+      "If your item arrives damaged, defective, misprinted or isn't what you ordered, contact support@digitalguts.org within 30 days of delivery with your order number and photos, and we'll review your request.",
       "We can't accept returns or exchanges for size or change of mind. Please check the size options carefully before ordering."
     ];
     const defaultProduction = ["Printed and finished by our fulfillment partner. Where an item is made depends on the item and your delivery address."];
@@ -3289,7 +3289,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       (STORE.returns && STORE.returns.length ? STORE.returns : defaultReturns).forEach((t) => dBody.push(el("p", { text: t })));
       dBody.push(el("p", {}, [
         document.createTextNode("Contact: "),
-        el("a", { href: "mailto:digitalguts15@gmail.com", text: "digitalguts15@gmail.com" })
+        el("a", { href: "mailto:support@digitalguts.org", text: "support@digitalguts.org" })
       ]));
       dBody.push(el("p", {}, [
         document.createTextNode("Full details: "),
@@ -3553,7 +3553,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const verification=el("div",{class:"dg-verification","aria-label":"Checkout security verification"});
     form.append(verification,submit,message,el("p",{class:"merch-small"},[
       document.createTextNode("Need help? "),
-      el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
+      el("a",{href:"mailto:support@digitalguts.org",style:"color:inherit",text:"support@digitalguts.org"})
     ]));
     checkoutRoot.appendChild(form);
     let attemptId = null, lastPayload = "";
@@ -3596,7 +3596,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         summary.appendChild(el("p",{class:"merch-small",text:"Standard delivery is included in the shipping & handling amount. Any destination cost adjustment covers additional fulfillment costs and fees. International import charges may apply."}));
         summary.appendChild(el("p",{class:"merch-small"},[
           document.createTextNode("Need help? "),
-          el("a",{href:"mailto:digitalguts15@gmail.com",style:"color:inherit",text:"digitalguts15@gmail.com"})
+          el("a",{href:"mailto:support@digitalguts.org",style:"color:inherit",text:"support@digitalguts.org"})
         ]));
         const actions = el("div",{class:"dg-checkout-actions"},[
           el("button",{type:"button",class:"merch-cart-btn",text:"← Edit shipping / payment method",onclick:openShippingCheckout}),
@@ -3631,7 +3631,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
             if(generation!==checkoutGeneration)return;
             checkoutRoot.replaceChildren(el("h3",{text:"Payment verification pending"}),el("p",{class:"merch-small",text:"Your payment may already have completed. Do not pay again. Retry checking your receipt; your cart is unchanged until payment is verified."}),
               el("button",{type:"button",class:"merch-primary",text:"Check receipt again",onclick:showReceipt}),
-              el("p",{class:"merch-small",text:"Order code: "+data.orderId+" · Need help? digitalguts15@gmail.com"}));
+              el("p",{class:"merch-small",text:"Order code: "+data.orderId+" · Need help? support@digitalguts.org"}));
             return;
           }
           // Subtract only the purchased quantities; keep any unrelated cart items.

@@ -2,7 +2,7 @@
 
 window.DG_STORE = {
 
-  supportEmail: "digitalguts15@gmail.com",
+  supportEmail: "support@digitalguts.org",
 
   banner: "",
 
