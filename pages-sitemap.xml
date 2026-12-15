@@ -1,0 +1,28 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://digitalguts.org/</loc></url>
+  <url><loc>https://digitalguts.org/about.html</loc></url>
+  <url><loc>https://digitalguts.org/shipping-delivery.html</loc></url>
+  <url><loc>https://digitalguts.org/privacy-policy.html</loc></url>
+  <url><loc>https://digitalguts.org/terms-of-service.html</loc></url>
+  <url><loc>https://digitalguts.org/art/</loc><image:image><image:loc>https://digitalguts.org/images/jester.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/videos/</loc></url>
+{% assign known = "" | split: "," %}
+{% assign sections = "art,videos" | split: "," %}
+{% assign candidates = site.static_files | concat: site.pages %}
+{% for file in candidates %}
+  {% assign path = file.path | prepend: "/" | replace: "//", "/" %}
+  {% assign parts = path | split: "/" %}
+  {% if parts.size == 4 and parts[3] == "index.html" and file.sitemap != false %}
+    {% if sections contains parts[1] %}
+      {% assign key = parts[1] | append: "/" | append: parts[2] %}
+      {% unless known contains key %}
+        <url><loc>https://digitalguts.org/{{ parts[1] }}/{{ parts[2] | uri_escape }}/</loc>{% if file.seo_image and file.seo_image != "" %}{% assign image_start = file.seo_image | slice: 0, 8 %}{% assign slash = file.seo_image | slice: 0, 1 %}{% assign first_two = file.seo_image | slice: 0, 2 %}{% if image_start == "https://" %}<image:image><image:loc>{{ file.seo_image | escape }}</image:loc></image:image>{% elsif slash == "/" and first_two != "//" %}<image:image><image:loc>https://digitalguts.org{{ file.seo_image | escape }}</image:loc></image:image>{% endif %}{% endif %}</url>
+      {% endunless %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+</urlset>

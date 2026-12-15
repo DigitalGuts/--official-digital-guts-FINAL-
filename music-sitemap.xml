@@ -1,57 +1,39 @@
-<?xml version='1.0' encoding='utf-8'?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://digitalguts.org/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/three-definitions-of-love/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/flies/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/digital-guts/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/angels-ball-out/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/goth-girl/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/broken/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/cryonme/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/dreams/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/dont-worry-bout-sh-t/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/bye-bye/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/special-moments/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/you-need-me/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/i-made-this/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/live-and-love/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/heartaches/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/two-year-anniversary-show-hosted-by-nic-k/</loc>
-  </url>
-  <url>
-    <loc>https://digitalguts.org/music/peaches-feat-digital-guts/</loc>
-  </url>
+---
+layout: null
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://digitalguts.org/music/</loc></url>
+  <url><loc>https://digitalguts.org/music/angels-ball-out/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/broken/</loc><image:image><image:loc>https://digitalguts.org/broken.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/bye-bye/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/cryonme/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/digital-guts/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/dont-worry-bout-sh-t/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/dreams/</loc><image:image><image:loc>https://digitalguts.org/dreams.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/flies/</loc><image:image><image:loc>https://digitalguts.org/flies.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/goth-girl/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/heartaches/</loc><image:image><image:loc>https://digitalguts.org/special-moments.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/i-made-this/</loc><image:image><image:loc>https://digitalguts.org/special-moments.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/live-and-love/</loc><image:image><image:loc>https://digitalguts.org/special-moments.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/peaches-feat-digital-guts/</loc><image:image><image:loc>https://digitalguts.org/appears-on-peaches.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/special-moments/</loc><image:image><image:loc>https://digitalguts.org/special-moments.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/three-definitions-of-love/</loc><image:image><image:loc>https://digitalguts.org/three-definitions-of-love.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/two-year-anniversary-show-hosted-by-nic-k/</loc><image:image><image:loc>https://digitalguts.org/special-moments.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/music/you-need-me/</loc><image:image><image:loc>https://digitalguts.org/special-moments.jpg</image:loc></image:image></url>
+{% assign known = "music/angels-ball-out,music/broken,music/bye-bye,music/cryonme,music/digital-guts,music/dont-worry-bout-sh-t,music/dreams,music/flies,music/goth-girl,music/heartaches,music/i-made-this,music/live-and-love,music/peaches-feat-digital-guts,music/special-moments,music/three-definitions-of-love,music/two-year-anniversary-show-hosted-by-nic-k,music/you-need-me" | split: "," %}
+{% assign sections = "music" | split: "," %}
+{% assign candidates = site.static_files | concat: site.pages %}
+{% for file in candidates %}
+  {% assign path = file.path | prepend: "/" | replace: "//", "/" %}
+  {% assign parts = path | split: "/" %}
+  {% if parts.size == 4 and parts[3] == "index.html" and file.sitemap != false %}
+    {% if sections contains parts[1] %}
+      {% assign key = parts[1] | append: "/" | append: parts[2] %}
+      {% unless known contains key %}
+        <url><loc>https://digitalguts.org/{{ parts[1] }}/{{ parts[2] | uri_escape }}/</loc>{% if file.seo_image and file.seo_image != "" %}{% assign image_start = file.seo_image | slice: 0, 8 %}{% assign slash = file.seo_image | slice: 0, 1 %}{% assign first_two = file.seo_image | slice: 0, 2 %}{% if image_start == "https://" %}<image:image><image:loc>{{ file.seo_image | escape }}</image:loc></image:image>{% elsif slash == "/" and first_two != "//" %}<image:image><image:loc>https://digitalguts.org{{ file.seo_image | escape }}</image:loc></image:image>{% endif %}{% endif %}</url>
+      {% endunless %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
 </urlset>

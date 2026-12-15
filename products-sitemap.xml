@@ -1,18 +1,37 @@
+---
+layout: null
+---
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://digitalguts.org/products/digital-guts-album-hoodie/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-dog-hoodie/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-hat/</loc></url>
-  <url><loc>https://digitalguts.org/products/dog-poster/</loc></url>
-  <url><loc>https://digitalguts.org/products/peeve-the-world-t-shirt/</loc></url>
-  <url><loc>https://digitalguts.org/products/peeve-the-world-flag/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-logo-socks/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-crop-top/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-teddy-bear/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-album-t-shirt/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-dog-t-shirt/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-sticker/</loc></url>
-  <url><loc>https://digitalguts.org/products/digital-guts-logo-sticker/</loc></url>
-  <url><loc>https://digitalguts.org/products/cuffed-beanie/</loc></url>
-  <url><loc>https://digitalguts.org/products/peeve-the-world-hoodie/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://digitalguts.org/products/</loc></url>
+  <url><loc>https://digitalguts.org/products/cuffed-beanie/</loc><image:image><image:loc>https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-album-hoodie/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album-hoodie-black-front.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-album-t-shirt/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-album-t-shirt-black-front.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-crop-top/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-crop-top-black-front.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-dog-hoodie/</loc><image:image><image:loc>https://files.cdn.printful.com/files/132/132d0e632c22d390c5b16b6aa2ca0c54_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-dog-t-shirt/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-dog-t-shirt-black-front.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-hat/</loc><image:image><image:loc>https://files.cdn.printful.com/files/e32/e32322d697590982ddd0c5015c27c97d_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-logo-socks/</loc><image:image><image:loc>https://files.cdn.printful.com/files/68e/68e755ff035d9341e1442fb980600137_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-logo-sticker/</loc><image:image><image:loc>https://files.cdn.printful.com/files/b32/b3253aa482d20a8b711d7e52d0db6b43_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-sticker/</loc><image:image><image:loc>https://digitalguts.org/digital-guts-sticker-3x3.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/digital-guts-teddy-bear/</loc><image:image><image:loc>https://files.cdn.printful.com/files/fda/fda9897eb5076ea29c24a9cc37d1e3df_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/dog-poster/</loc><image:image><image:loc>https://digitalguts.org/dog-poster-18x24.jpg</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/peeve-the-world-flag/</loc><image:image><image:loc>https://files.cdn.printful.com/files/f93/f93124600d110586d2edc76e68f7cd98_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/peeve-the-world-hoodie/</loc><image:image><image:loc>https://files.cdn.printful.com/files/20a/20a70840311c660a9804b842c7ccc1aa_preview.png</image:loc></image:image></url>
+  <url><loc>https://digitalguts.org/products/peeve-the-world-t-shirt/</loc><image:image><image:loc>https://files.cdn.printful.com/files/02f/02f175fad020ab926f39cc2287656255_preview.png</image:loc></image:image></url>
+{% assign known = "products/digital-guts-album-hoodie,products/digital-guts-dog-hoodie,products/digital-guts-hat,products/dog-poster,products/peeve-the-world-t-shirt,products/peeve-the-world-flag,products/digital-guts-logo-socks,products/digital-guts-crop-top,products/digital-guts-teddy-bear,products/digital-guts-album-t-shirt,products/digital-guts-dog-t-shirt,products/digital-guts-sticker,products/digital-guts-logo-sticker,products/cuffed-beanie,products/peeve-the-world-hoodie" | split: "," %}
+{% assign sections = "products" | split: "," %}
+{% assign candidates = site.static_files | concat: site.pages %}
+{% for file in candidates %}
+  {% assign path = file.path | prepend: "/" | replace: "//", "/" %}
+  {% assign parts = path | split: "/" %}
+  {% if parts.size == 4 and parts[3] == "index.html" and file.sitemap != false %}
+    {% if sections contains parts[1] %}
+      {% assign key = parts[1] | append: "/" | append: parts[2] %}
+      {% unless known contains key %}
+        <url><loc>https://digitalguts.org/{{ parts[1] }}/{{ parts[2] | uri_escape }}/</loc>{% if file.seo_image and file.seo_image != "" %}{% assign image_start = file.seo_image | slice: 0, 8 %}{% assign slash = file.seo_image | slice: 0, 1 %}{% assign first_two = file.seo_image | slice: 0, 2 %}{% if image_start == "https://" %}<image:image><image:loc>{{ file.seo_image | escape }}</image:loc></image:image>{% elsif slash == "/" and first_two != "//" %}<image:image><image:loc>https://digitalguts.org{{ file.seo_image | escape }}</image:loc></image:image>{% endif %}{% endif %}</url>
+      {% endunless %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
 </urlset>
