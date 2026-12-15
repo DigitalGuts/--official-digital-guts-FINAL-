@@ -15,7 +15,10 @@
 <meta property="og:url" content="https://digitalguts.org/products/cuffed-beanie/">
 <meta property="og:image" id="dg-product-og-image" content="https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json" id="dg-product-schema">{"@context": "https://schema.org", "@type": "Product", "name": "Cuffed Beanie", "description": "Cuffed knit beanie from the Digital Guts collection. One size.", "image": "https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png", "url": "https://digitalguts.org/products/cuffed-beanie/", "brand": {"@type": "Brand", "name": "Digital Guts"}}</script>
+<meta name="twitter:title" content="Cuffed Beanie — Digital Guts Merch">
+<meta name="twitter:description" content="Cuffed knit beanie from the Digital Guts collection. One size. Shop official Digital Guts merchandise.">
+<meta name="twitter:image" content="https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png">
+<script type="application/ld+json" id="dg-product-schema">{"@context": "https://schema.org", "@type": "Product", "name": "Cuffed Beanie", "description": "Cuffed knit beanie from the Digital Guts collection. One size.", "image": "https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png", "url": "https://digitalguts.org/products/cuffed-beanie/", "brand": {"@type": "Brand", "name": "Digital Guts"}, "@id": "https://digitalguts.org/products/cuffed-beanie/#product"}</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1526,6 +1529,10 @@ body.merch-mode .releases-section {
     <!-- SOCIALS -->
     <footer class="social-footer">
       <nav class="social-links" aria-label="Social links">
+        <a href="/music/">Music catalog</a>
+        <a href="/products/">Merch catalog</a>
+        <a href="/videos/">Music videos</a>
+        <a href="/art/">Artwork</a>
         <a href="https://www.instagram.com/peevetheworld/" target="_blank" rel="noopener">Instagram</a>
         <a href="https://open.spotify.com/artist/2a7MeWLhOfpZWJwJs1dx9Q" target="_blank" rel="noopener">Spotify</a>
         <a href="https://music.apple.com/us/artist/digital-guts/1895991269" target="_blank" rel="noopener">Apple Music</a>
@@ -2375,7 +2382,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 <div class="merch-overlay" id="merch-detail-overlay" role="dialog" aria-modal="true" aria-label="Product details">
   <div class="merch-panel">
     <button type="button" class="merch-close" id="merch-close-detail" aria-label="Close">×</button>
-    <div class="merch-detail" id="merch-detail"><div class="merch-bigwrap"><img class="merch-big" src="https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png" alt="Cuffed Beanie"></div><div class="dg-product-preview"><h1>Cuffed Beanie</h1><p>Cuffed knit beanie from the Digital Guts collection. One size.</p><p class="merch-small">Official Digital Guts merchandise. Current prices, sizes and availability load from the store.</p><p><a href="/#merch">Browse all merchandise</a></p></div></div>
+    <div class="merch-detail" id="merch-detail"><div class="merch-bigwrap"><img class="merch-big" src="https://files.cdn.printful.com/files/458/4584f223e0913a528dc31a20acfb3e14_preview.png" alt="Cuffed Beanie"></div><div class="dg-product-preview"><nav aria-label="Breadcrumb" class="merch-small"><a href="/">Home</a> / <a href="/products/">Merch</a> / <span aria-current="page">Cuffed Beanie</span></nav><h1>Cuffed Beanie</h1><p>Cuffed knit beanie from the Digital Guts collection. One size.</p><p class="merch-small">Official Digital Guts merchandise. Current prices, sizes and availability load from the store.</p><p><a href="/products/">Browse all merchandise</a></p></div></div>
   </div>
 </div>
 <div class="merch-overlay" id="merch-cart-overlay" hidden role="dialog" aria-modal="true" aria-label="Shopping cart">
@@ -2556,7 +2563,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   function syncProductMetadata(p) {
     const entry = p && seo[route.slug(p.name)];
     const canonical = entry ? "https://digitalguts.org" + route.href(p.name) : "https://digitalguts.org/";
-    const title = p ? p.name + " — Digital Guts Merch" : "Digital Guts — Official Website";
+    const title = p ? p.name + " — Digital Guts Merch" : "Digital Guts — Official Music & Merchandise";
     const description = entry ? entry.description + " Shop official Digital Guts merchandise." : "Official website of Digital Guts, an independent artist making emo rap, hyperpop, electronic, and alternative music. Listen to releases, watch music videos, explore artwork and shop official Digital Guts merchandise.";
     document.title = title;
     document.querySelector('link[rel="canonical"]').href = canonical;
@@ -2565,13 +2572,33 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     document.querySelector('meta[property="og:url"]').content = canonical;
     document.querySelector('meta[property="og:description"]').content = p ? description : "Music, art, videos and official Digital Guts merchandise.";
     document.querySelector('meta[property="og:type"]').content = p ? "product" : "website";
+    const twitterTitle=document.querySelector('meta[name="twitter:title"]');
+    const twitterDescription=document.querySelector('meta[name="twitter:description"]');
+    const twitterImage=document.querySelector('meta[name="twitter:image"]');
+    if(twitterTitle)twitterTitle.content=title;
+    if(twitterDescription)twitterDescription.content=description;
+    if(entry){
+      const socialImage=twitterImage||el("meta",{name:"twitter:image"});
+      socialImage.content=entry.image;
+      if(!twitterImage)document.head.appendChild(socialImage);
+    }else if(twitterImage)twitterImage.remove();
     document.getElementById("dg-product-schema")?.remove();
     document.getElementById("dg-product-og-image")?.remove();
     if (entry) {
       const image = el("meta",{id:"dg-product-og-image",property:"og:image",content:entry.image});
       document.head.appendChild(image);
       const schema=el("script",{id:"dg-product-schema",type:"application/ld+json"});
-      schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product",name:entry.name,description:entry.description,image:entry.image,url:canonical,brand:{"@type":"Brand",name:"Digital Guts"}});
+      const data={"@context":"https://schema.org","@type":"Product","@id":canonical+"#product",name:entry.name,description:entry.description,image:entry.image,url:canonical,brand:{"@type":"Brand",name:"Digital Guts"}};
+      const variants=Array.isArray(p.variants)?p.variants:[];
+      const prices=variants.map(v=>({price:Number(v.price),currency:v.currency}));
+      const currency=prices[0]?.currency;
+      if(prices.length && typeof currency==="string" && /^[A-Z]{3}$/.test(currency) && prices.every(v=>v.currency===currency && Number.isFinite(v.price) && v.price>0)){
+        const low=Math.min(...prices.map(v=>v.price)), high=Math.max(...prices.map(v=>v.price));
+        if(Number(p.minPrice)===low && Number(p.maxPrice)===high){
+          data.offers=prices.length===1?{"@type":"Offer",url:canonical,price:low.toFixed(2),priceCurrency:currency}:{"@type":"AggregateOffer",url:canonical,lowPrice:low.toFixed(2),highPrice:high.toFixed(2),offerCount:prices.length,priceCurrency:currency};
+        }
+      }
+      schema.textContent=JSON.stringify(data);
       document.head.appendChild(schema);
     }
   }
