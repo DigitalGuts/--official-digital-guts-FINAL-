@@ -3615,8 +3615,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       el("legend",{text:"Choose a payment method"})
     ]);
     const paymentOptions = [
-      ["card","Credit or debit card","Pay directly with your card. No Link account or sign-up required."],
-      ["express","Express checkout / digital wallets","Use Link, Apple Pay or Google Pay if offered on your device. Card payment is still available."]
+      ["card","Card / Apple Pay / Google Pay","Choose Apple Pay or Google Pay if available, or pay by card. No Link sign-in."],
+      ["express","Pay with Link (optional)","Use your saved Stripe Link account. Stripe may ask you to verify your identity."]
     ];
     paymentOptions.forEach(([value,title,description])=>{
       const radio=el("input",{type:"radio",name:"dg-payment-choice",value});
@@ -3682,8 +3682,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           el("button",{type:"button",class:"merch-cart-btn",text:"← Edit shipping / payment method",onclick:openShippingCheckout}),
           el("button",{type:"button",class:"merch-cart-btn",text:"Edit cart",onclick:()=>{closeShippingCheckout();openCart();}})
         ]);
-        const paymentTitle=el("h3",{text:paymentChoice==="card"?"Pay by credit or debit card":"Choose an available express payment method"});
-        const paymentHint=el("p",{class:"merch-small",text:paymentChoice==="card"?"Enter your card details in the secure Stripe form below. No Link account is required.":"Choose an available wallet or enter your card details below. Link is optional."});
+        const paymentTitle=el("h3",{text:paymentChoice==="card"?"Pay by card or digital wallet":"Pay with Link"});
+        const paymentHint=el("p",{class:"merch-small",text:paymentChoice==="card"?"Choose Apple Pay or Google Pay if available, or enter your card details below. Link sign-in is not required.":"Use your saved Link details, or choose another available payment method."});
         const mount=el("div",{id:"dg-stripe-mount"});
         checkoutRoot.replaceChildren(summary,actions,paymentTitle,paymentHint,mount);
         const stripe=window.Stripe(data.publishableKey);
