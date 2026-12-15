@@ -51,7 +51,16 @@ window.DG_PRODUCT_ROUTE = (() => {
     const q = m ? m[1] : new URLSearchParams(location.search).get("product");
     return q && /^[a-z0-9-]{1,120}$/.test(q) ? slug(q) : "";
   };
-  return {slug,href,requested};
+  const variantHref = (name,id) => {
+    const u=new URL(href(name),location.origin);
+    u.searchParams.set("variant",String(id));
+    return u.pathname+u.search+u.hash;
+  };
+  const requestedVariant = () => {
+    const values=new URLSearchParams(location.search).getAll("variant");
+    return values.length===0 ? null : values.length===1 ? values[0] : "";
+  };
+  return {slug,href,requested,variantHref,requestedVariant};
 })();
 </script>
 <!-- Stable favicon URLs: keep these filenames unchanged after publishing. -->
@@ -2493,7 +2502,18 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
 
   // ---------- STOCK + COLORS ----------
   const OOS_RE = /out[_ ]of[_ ]stock|discontinued|unavailable/i;
-  const isOos = (v) => !!(v.availability && OOS_RE.test(String(v.availability)));
+  function stockState(v) {
+    if (v.ignored===true || v.synced===false) return "unavailable";
+    if (Object.hasOwn(v,"availabilityStatus")) {
+      if (OOS_RE.test(String(v.availabilityStatus || ""))) return "out_of_stock";
+      if (v.availabilityStatus==="active" && v.synced===true && v.ignored===false) return "in_stock";
+      return "unavailable";
+    }
+    // Do not invent an availability state if the catalog is missing its live fields.
+    return v.availability && OOS_RE.test(String(v.availability)) ? "out_of_stock" : "unavailable";
+  }
+  const isOos = (v) => stockState(v)!=="in_stock";
+  const stockLabel = (v) => stockState(v)==="in_stock" ? "In stock" : stockState(v)==="out_of_stock" ? "Out of stock" : "Currently unavailable";
   const inStock = (p) => p.variants.filter((v) => !isOos(v));
   const COLOR_HEX = [
     [/black/, "#111111"], [/white/, "#f2f2f2"],
@@ -2528,11 +2548,11 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
 
   // ---------- LOAD PRODUCTS (only when the Merch tab is first opened) ----------
-  const PRODUCTS_KEY = "dg_products_v1";
+  const PRODUCTS_KEY = "dg_products_v2";
   async function fetchProducts() {
     try {
       const c = JSON.parse(sessionStorage.getItem(PRODUCTS_KEY) || "null");
-      if (c && Date.now() - c.t < 600000 && Array.isArray(c.products)) return c.products;
+      if (route.requestedVariant()===null && c && Date.now() - c.t < 300000 && Array.isArray(c.products)) return c.products;
     } catch (e) {}
     let lastErr;
     for (let i = 0; i < 3; i++) {
@@ -2560,7 +2580,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   let currentProductSlug = "";
   const route = window.DG_PRODUCT_ROUTE;
   const seo = window.DG_PRODUCT_SEO;
-  function syncProductMetadata(p) {
+  function syncProductMetadata(p, selected=null, selectedImage=null) {
     const entry = p && seo[route.slug(p.name)];
     const canonical = entry ? "https://digitalguts.org" + route.href(p.name) : "https://digitalguts.org/";
     const title = p ? p.name + " — Digital Guts Merch" : "Digital Guts — Official Music & Merchandise";
@@ -2584,15 +2604,26 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     }else if(twitterImage)twitterImage.remove();
     document.getElementById("dg-product-schema")?.remove();
     document.getElementById("dg-product-og-image")?.remove();
-    if (entry) {
-      const image = el("meta",{id:"dg-product-og-image",property:"og:image",content:entry.image});
+    if (entry || (p && selected && selectedImage)) {
+      const imageUrl=selectedImage ? new URL(selectedImage,document.baseURI).href : entry.image;
+      const productUrl=selected ? location.origin+route.variantHref(p.name,selected.id) : canonical;
+      const image = el("meta",{id:"dg-product-og-image",property:"og:image",content:imageUrl});
       document.head.appendChild(image);
       const schema=el("script",{id:"dg-product-schema",type:"application/ld+json"});
-      const data={"@context":"https://schema.org","@type":"Product","@id":canonical+"#product",name:entry.name,description:entry.description,image:entry.image,url:canonical,brand:{"@type":"Brand",name:"Digital Guts"}};
+      const data={"@context":"https://schema.org","@type":"Product","@id":productUrl+"#product",name:entry ? entry.name : p.name,description:entry ? entry.description : p.name+" — official Digital Guts merchandise.",image:imageUrl,url:productUrl,brand:{"@type":"Brand",name:"Digital Guts"}};
       const variants=Array.isArray(p.variants)?p.variants:[];
       const prices=variants.map(v=>({price:Number(v.price),currency:v.currency}));
       const currency=prices[0]?.currency;
-      if(prices.length && typeof currency==="string" && /^[A-Z]{3}$/.test(currency) && prices.every(v=>v.currency===currency && Number.isFinite(v.price) && v.price>0)){
+      if(selected){
+        data.sku=String(selected.id);
+        if(selected.color)data.color=selected.color;
+        if(selected.size)data.size=selected.size;
+        if(Number.isFinite(Number(selected.price)) && Number(selected.price)>0 && /^[A-Z]{3}$/.test(selected.currency || "")){
+          data.offers={"@type":"Offer",url:productUrl,price:Number(selected.price).toFixed(2),priceCurrency:selected.currency};
+          const stock=stockState(selected);
+          if(stock==="in_stock" || stock==="out_of_stock")data.offers.availability="https://schema.org/"+(stock==="in_stock"?"InStock":"OutOfStock");
+        }
+      }else if(prices.length && typeof currency==="string" && /^[A-Z]{3}$/.test(currency) && prices.every(v=>v.currency===currency && Number.isFinite(v.price) && v.price>0)){
         const low=Math.min(...prices.map(v=>v.price)), high=Math.max(...prices.map(v=>v.price));
         if(Number(p.minPrice)===low && Number(p.maxPrice)===high){
           data.offers=prices.length===1?{"@type":"Offer",url:canonical,price:low.toFixed(2),priceCurrency:currency}:{"@type":"AggregateOffer",url:canonical,lowPrice:low.toFixed(2),highPrice:high.toFixed(2),offerCount:prices.length,priceCurrency:currency};
@@ -2606,12 +2637,17 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const requested=route.requested();
     if (!requested) return;
     const p=products.find(item=>route.slug(item.name)===requested);
-    if (p) {
-      if (currentProductSlug!==requested || $("merch-detail-overlay").hidden) openProduct(p,null,false);
+    const requestedId=route.requestedVariant();
+    const exact=p && requestedId!==null && /^[1-9][0-9]{0,15}$/.test(requestedId)
+      ? p.variants.find(v=>String(v.id)===requestedId) : null;
+    if (p && (requestedId===null || exact)) {
+      openProduct(p,null,false,exact);
     } else {
-      currentDetail=null; currentProductSlug="";
+      currentDetail=null; currentProductSlug=""; galleryCtl=null;
+      if(p) syncProductMetadata(p);
+      document.getElementById("dg-product-schema")?.remove();
       $("merch-detail").replaceChildren(el("div",{class:"dg-product-preview"},[
-        el("h2",{text:"This product is currently unavailable."}),
+        el("h2",{text:p ? "This product option is currently unavailable." : "This product is currently unavailable."}),
         el("p",{text:"Browse the current merchandise collection for available products."}),
         el("a",{href:"/#merch",text:"Back to shop"})
       ]));
@@ -2995,7 +3031,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   }
 
   // ---------- PRODUCT DETAIL ----------
-  function openProduct(p, preferred, updateUrl = true) {
+  function openProduct(p, preferred, updateUrl = true, exact=null) {
     currentProductSlug=route.slug(p.name);
     if(updateUrl && route.requested()!==currentProductSlug) {
       try { history.pushState(null,"",route.href(p.name)); } catch(e) {}
@@ -3006,7 +3042,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const colorOk = (c) => p.variants.some((v) => sameColor(v, c) && !isOos(v));
     const allOos = !p.variants.some((v) => !isOos(v));
     const start = (preferred && colors.includes(preferred) && colorOk(preferred)) ? preferred : (colors.find(colorOk) || colors[0] || null);
-    const state = { color: start, size: null, qty: 1, img: 0 };
+    const directVariantLink=!!exact;
+    const state = { color: exact ? (exact.color || null) : start, size: exact ? (exact.size || null) : null, exactId: exact ? String(exact.id) : null, qty: 1, img: 0 };
     const detailToken = {};
     currentDetail = detailToken;
 
@@ -3017,7 +3054,16 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const ofColor = () => p.variants.filter((v) => sameColor(v, state.color));
     const sizesForColor = () => sortSizes(unique(ofColor().map((v) => v.size)));
     const sizeOk = (s) => ofColor().some((v) => (v.size || null) === (s || null) && !isOos(v));
-    const currentVariant = () => ofColor().find((v) => (v.size || null) === (state.size || null)) || null;
+    const currentVariant = () => {
+      const matches=ofColor().filter(v=>(v.size || null)===(state.size || null));
+      return matches.find(v=>String(v.id)===state.exactId) || matches.find(v=>!isOos(v)) || matches[0] || null;
+    };
+    function updateVariantLink(v) {
+      if(!directVariantLink)return;
+      const url=v ? route.variantHref(p.name,v.id) : route.href(p.name);
+      const here=location.pathname+location.search+location.hash;
+      if(here!==url)try{history.replaceState(null,"",url);}catch(e){}
+    }
 
     // Pictures for the current color: the main one, any extras from Printful, and any you add in store-config.js
     function galleryFor(v, color) {
@@ -3167,11 +3213,17 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     function render() {
       const sizes = sizesForColor();
       const okSizes = sizes.filter(sizeOk);
-      if (!sizes.includes(state.size) || !sizeOk(state.size)) state.size = okSizes.length === 1 ? okSizes[0] : null;
+      if (state.exactId===null && (!sizes.includes(state.size) || !sizeOk(state.size))) state.size = okSizes.length === 1 ? okSizes[0] : null;
       const root = $("merch-detail");
       root.textContent = "";
       const v = currentVariant();
       const gallery = galleryFor(v, state.color);
+      const unavailable=allOos || !!(v && isOos(v));
+      const unavailableLabel=v && isOos(v) ? stockLabel(v) : allOos && p.variants.every(x=>stockState(x)==="out_of_stock") ? "Out of stock" : "Currently unavailable";
+      if(directVariantLink){
+        updateVariantLink(v);
+        syncProductMetadata(p,v,gallery[0] || null);
+      }
       if (state.img >= gallery.length) state.img = 0;
       const imgSrc = gallery[state.img];
       const cur = p.variants[0] && p.variants[0].currency;
@@ -3204,7 +3256,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
       const left = el("div", {}, [wrap]);
       const right = el("div", {}, [
         el("h2", { text: p.name }),
-        el("div", { class: "merch-p", text: priceVal })
+        el("div", { class: "merch-p", text: priceVal }),
+        v ? el("p",{class:"merch-small","data-dg-availability":stockState(v),role:"status",text:stockLabel(v)}) : null
       ]);
 
       if (colors.length) {
@@ -3213,7 +3266,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         colors.forEach((c) => row.appendChild(el("button", {
           type: "button", class: "merch-opt", text: c, "aria-pressed": String(c === state.color),
           disabled: !colorOk(c), title: colorOk(c) ? null : "Out of stock",
-          onclick: () => { state.color = c; state.size = null; state.img = 0; render(); }
+          onclick: () => { state.color = c; state.size = null; state.exactId=null; state.img = 0; render(); }
         })));
         right.appendChild(row);
       }
@@ -3223,7 +3276,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         sizes.forEach((sz) => row.appendChild(el("button", {
           type: "button", class: "merch-opt", text: sz, "aria-pressed": String(sz === state.size),
           disabled: !sizeOk(sz), title: sizeOk(sz) ? null : "Out of stock",
-          onclick: () => { state.size = sz; render(); }
+          onclick: () => { state.size = sz; state.exactId=null; render(); }
         })));
         right.appendChild(row);
       }
@@ -3234,7 +3287,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
         el("button", { type: "button", "aria-label": "Increase quantity", text: "+", onclick: () => { state.qty = Math.min(10, state.qty + 1); render(); } })
       ]));
       right.appendChild(el("button", {
-        type: "button", class: "merch-primary", text: allOos ? "Out of stock" : "Add to cart", disabled: allOos,
+        type: "button", class: "merch-primary", text: unavailable ? unavailableLabel : "Add to cart", disabled: unavailable,
         onclick: () => {
           const variant = currentVariant();
           if (!variant || isOos(variant)) { msg.textContent = sizes.length ? "Please choose a size." : "This option isn't available."; return; }
