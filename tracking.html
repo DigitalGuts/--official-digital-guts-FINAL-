@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tracking Order — Digital Guts</title>
+<title>Receipt &amp; Order Tracking — Digital Guts</title>
 <link rel="canonical" href="https://digitalguts.org/tracking.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
@@ -24,6 +24,23 @@
 .dg-support-result { margin-top:16px; color:inherit; overflow-wrap:anywhere; }
 .dg-support-result p { margin:8px 0; }
 .dg-support-form .dg-test-note { font-size:.9em; }
+.dg-receipt-card { border:1px solid currentColor; padding:16px; margin:16px 0; }
+.dg-receipt-card h3 { margin:0 0 12px; font-size:1.15em; }
+.dg-receipt-card h4 { margin:12px 0 6px; }
+.dg-receipt-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; border-bottom:1px solid #555; padding:8px 0; }
+.dg-receipt-row span:last-child { white-space:nowrap; flex-shrink:0; }
+.dg-receipt-total { font-weight:bold; border-bottom:0; font-size:1.1em; }
+.dg-receipt-address { font-style:normal; margin:8px 0; line-height:1.5; }
+.dg-package { border-top:1px solid #555; padding:12px 0; }
+.dg-package a { display:inline-block; text-decoration:underline; padding:8px 0; }
+@media print {
+  html,body,main.wrap { background:#fff!important;color:#000!important;margin:0!important;padding:0!important;max-width:none!important; }
+  main.wrap > :not(.dg-support-form), .dg-support-form > :not(#dg-support-result), #dg-support-result button { display:none!important; }
+  .dg-support-form, .dg-receipt-card { border:0!important;padding:0!important;margin:12px 0!important; }
+  .dg-receipt-card, .dg-package, .dg-receipt-row { break-inside:avoid; }
+  #dg-support-result, #dg-support-result * { color:#000!important;background:transparent!important; }
+  #dg-support-result a { text-decoration:underline; }
+}
 @media(max-width:600px){.dg-support-form{padding:12px;}}
 </style>
 </head>
@@ -34,11 +51,11 @@
     <a href="/">Home</a>
     <a href="/#merch">Merch</a>
   </nav>
-  <h1>Tracking Order</h1>
+  <h1>Receipt &amp; Order Tracking</h1>
 
 
-  <p>Enter your order number and checkout email to look up your order and see any available package tracking information.</p>
-  <h2>Track your order</h2>
+  <p>Enter your order number and checkout email to view your payment receipt, shipping address and package tracking.</p>
+  <h2>Find your order</h2>
   <form class="dg-support-form" id="dg-support-form">
     <p class="dg-test-note">Use the order code and email from your confirmation receipt.</p>
     <label for="dg-order-id">Order number</label>
@@ -47,8 +64,8 @@
     <input id="dg-order-email" name="email" type="email" required maxlength="254" autocomplete="email">
 
     <div id="dg-verification" aria-label="Security verification"></div>
-    <button type="submit">Track order</button>
-    <div id="dg-support-result" class="dg-support-result" role="status" aria-live="polite"></div>
+    <button type="submit">View receipt &amp; tracking</button>
+    <div id="dg-support-result" class="dg-support-result" aria-live="polite"></div>
   </form>
   <p>Need help? <a href="mailto:support@digitalguts.org">support@digitalguts.org</a></p>
   <h2>How to track your order</h2>
@@ -96,7 +113,13 @@
   const form=document.getElementById("dg-support-form");
   const output=document.getElementById("dg-support-result");
   const button=form.querySelector("button[type=submit]");
-  const add=(text,parent=output)=>{const p=document.createElement("p");p.textContent=text;parent.appendChild(p);return p;};
+  const element=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n;};
+  const add=(text,parent=output)=>element("p",text,parent);
+  const money=c=>Number.isSafeInteger(c)?new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100):"Unavailable";
+  const line=(parent,label,value,total=false)=>{const n=element("div",null,parent,"dg-receipt-row"+(total?" dg-receipt-total":""));element("span",label,n);element("span",value,n);};
+  const localDate=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return "";const d=new Date(v+"T12:00:00Z");return Number.isFinite(d.getTime())?d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}):"";};
+  const fragment=new URLSearchParams(location.hash.slice(1)).get("order");
+  if(/^[a-f0-9]{32}$/i.test(fragment||""))document.getElementById("dg-order-id").value=fragment.toLowerCase();
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     if(button.disabled)return;
@@ -110,25 +133,51 @@
       });
       const data=await response.json();
       if(!response.ok||data.test!==false)throw new Error(data.error||"Unable to complete your request.");
-      output.textContent="";
-      add("Order: "+data.orderId);
-      add("Status: "+data.status);
-      const shipped=data.status==="Shipped"||data.status==="Partially shipped";
+      output.replaceChildren();
+      const receipt=element("section",null,output,"dg-receipt-card");
+      element("h3","Digital Guts — payment receipt",receipt);
+      add("Order number: "+data.orderId,receipt);
+      add("Order status: "+data.status,receipt);
+      if(data.receipt&&Array.isArray(data.receipt.items)){
+        const r=data.receipt;
+        element("h4","Items purchased",receipt);
+        r.items.forEach(i=>line(receipt,i.qty+" × "+i.name,money(i.qty*i.price)));
+        line(receipt,"Merchandise",money(r.subtotal));
+        line(receipt,"Shipping & handling",money(r.shipping));
+        if(r.adjustment>0)line(receipt,"Destination cost adjustment",money(r.adjustment));
+        line(receipt,"Sales tax",money(r.tax));
+        line(receipt,"Original payment (USD)",money(r.total),true);
+        add("This receipt reflects the original payment. Any refunds are processed separately.",receipt);
+        element("h4","Shipping address",receipt);
+        if(data.shippingAddress){
+          const a=data.shippingAddress, address=element("address",null,receipt,"dg-receipt-address");
+          [a.name,a.line1,a.line2,[a.city,a.state,a.postalCode].filter(Boolean).join(", "),a.country].filter(Boolean).forEach(v=>element("div",v,address));
+        }else add("The shipping address is unavailable. Contact support if you need a copy.",receipt);
+        const print=element("button","Print / save receipt as PDF",receipt);print.type="button";print.addEventListener("click",()=>window.print());
+      } else add("Full receipt details are not available yet. Refer to your confirmation email.",receipt);
+      const tracking=element("section",null,output,"dg-receipt-card");
+      element("h3","Package tracking",tracking);
       const shipments=Array.isArray(data.shipments)?data.shipments:[];
-      const trackable=shipped?shipments.filter(s=>s&&typeof s.number==="string"&&s.number.trim()):[];
-      if(!trackable.length) add(shipped?"Package tracking information is not available yet. Please check again later.":"No package tracking information is available yet. Tracking will appear once your order ships.");
-      else trackable.forEach((shipment,i)=>{
-        const p=add("Package "+(i+1)+": "+(shipment.carrier||"Carrier")+" — "+shipment.number.trim());
+      if(!shipments.length)add("No package tracking information is available yet. Please check again later.",tracking);
+      shipments.forEach((shipment,i)=>{
+        const card=element("section",null,tracking,"dg-package");
+        element("h4","Package "+(i+1),card);
+        add(shipment.delivered?"Delivered":shipment.shipped||data.status==="Shipped"||data.status==="Partially shipped"?"Shipped":"Preparing shipment",card);
+        add("Carrier: "+(shipment.carrier||"Carrier"),card);
+        if(shipment.number)add("Tracking number: "+shipment.number,card);
+        if(shipment.estimate){
+          const a=localDate(shipment.estimate.from),b=localDate(shipment.estimate.to);
+          if(a&&b)add("Estimated delivery: "+(a===b?a:a+" – "+b)+" (not guaranteed)",card);
+          else add("Estimated delivery: not available yet",card);
+        }else if(!shipment.delivered)add("Estimated delivery: not available yet",card);
+        if(Array.isArray(shipment.items))shipment.items.forEach(item=>add(item.qty+" × "+item.name,card));
         if(shipment.url){
           try {const url=new URL(shipment.url);if(url.protocol==="https:"&&!url.username&&!url.password){
-            const a=document.createElement("a");a.href=url.href;a.textContent=" Track package";a.target="_blank";a.rel="noopener noreferrer";p.appendChild(a);
+            const a=element("a","Track package on carrier's website",card);a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";
           }}catch{}
         }
       });
-      if(trackable.length){
-        if(trackable.length<shipments.length||data.status==="Partially shipped") add("Tracking for any remaining packages will appear when available.");
-        add("Tracking updates may take time to appear after shipment. If the tracking link is not available, use the tracking number on the carrier's website.");
-      }
+      if(shipments.length)add("Packages may arrive separately. Carrier updates can take time to appear.",tracking);
     } catch(e) {
       output.textContent=e.message||"Unable to complete your request. Please try again.";
     } finally {button.disabled=false;}
