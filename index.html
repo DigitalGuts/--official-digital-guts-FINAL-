@@ -1094,12 +1094,22 @@ body, body * {
 }
 /* Centered artwork viewer */
 .art-lightbox[hidden] { display: none !important; }
-.art-lightbox { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 24px 70px; background: rgba(0,0,0,.92); }
-.art-lightbox-image { max-width: min(90vw, 1100px); max-height: 88vh; width: auto; height: auto; object-fit: contain; border: 1px solid var(--red); }
-.art-lightbox-close, .art-lightbox-arrow { position: absolute; border: 1px solid var(--red); background: #000; color: var(--red); font: 24px "Courier New", monospace; cursor: pointer; padding: 8px 14px; }
-.art-lightbox-close { top: 18px; right: 18px; }
-.art-lightbox-arrow { top: 50%; transform: translateY(-50%); }
-.art-lightbox-prev { left: 16px; } .art-lightbox-next { right: 16px; }
+.art-lightbox { position: fixed; inset: 0; z-index: 10000; display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; grid-template-rows: 44px minmax(0,1fr); gap: 12px; padding: 16px; box-sizing: border-box; background: rgba(0,0,0,.92); }
+.art-lightbox-image { grid-column: 2; grid-row: 2; place-self: center; max-width: min(100%, 1100px); max-height: 100%; min-width: 0; min-height: 0; width: auto; height: auto; object-fit: contain; border: 1px solid var(--red); box-sizing: border-box; }
+.art-lightbox-close, .art-lightbox-arrow { position: static; transform: none; display: grid; place-items: center; width: 44px; height: 44px; box-sizing: border-box; padding: 0; border: 1px solid var(--red); background: #000; color: var(--red); font: 24px "Courier New", monospace; cursor: pointer; }
+.art-lightbox-close { grid-row: 1; grid-column: 3; justify-self: end; }
+.art-lightbox-arrow { grid-row: 2; align-self: center; }
+.art-lightbox-prev { grid-column: 1; justify-self: start; }
+.art-lightbox-next { grid-column: 3; justify-self: end; }
+.art-lightbox-arrow[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .art-lightbox { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: 44px minmax(0,1fr) 44px; gap: 10px; padding: 12px; }
+  .art-lightbox-close { grid-column: 2; }
+  .art-lightbox-image { grid-column: 1 / -1; grid-row: 2; }
+  .art-lightbox-arrow { grid-row: 3; }
+  .art-lightbox-prev { grid-column: 1; }
+  .art-lightbox-next { grid-column: 2; }
+}
 .art-lightbox-close:hover, .art-lightbox-arrow:hover, .art-lightbox-close:focus-visible, .art-lightbox-arrow:focus-visible { color: #fff; border-color: #fff; }
 /* Hide the centered logo while viewing the Art or Music Videos tabs. */
 body.art-mode #center-overlay,
@@ -3762,6 +3772,10 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
           if(receipt.adjustment>0)totals.push(["Destination cost adjustment",receipt.adjustment]);
           totals.push(["Sales tax",receipt.tax],["Total paid (USD)",receipt.total]);
           totals.forEach(([label,value])=>receiptPanel.appendChild(el("div",{class:"merch-total"},[el("span",{text:label}),el("span",{text:money(value/100,"USD")})])));
+          const address=el("div",{class:"dg-shipping-summary"},[el("h3",{text:"Shipping address"})]);
+          [recipient.name,recipient.address1,recipient.address2,[recipient.city,recipient.state_code,recipient.zip].filter(Boolean).join(", "),recipient.country_code].filter(Boolean).forEach(line=>address.appendChild(el("div",{class:"merch-small",text:line})));
+          receiptPanel.appendChild(address);
+          if(!receipt.test)receiptPanel.appendChild(el("a",{href:"/tracking.html#order="+encodeURIComponent(receipt.orderId),class:"merch-small",text:"View full receipt, print or track your order",style:"display:block;margin-top:14px;text-decoration:underline"}));
           const backToShop=el("button",{type:"button",class:"merch-primary",text:"Back to shop",onclick:()=>{
             closeOverlay("merch-cart-overlay");closeShippingCheckout();
           }});
