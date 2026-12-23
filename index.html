@@ -1602,7 +1602,7 @@ body.merch-mode .releases-section {
 .dg-glitch-filters { position: absolute; width: 0; height: 0; pointer-events: none; overflow: hidden; }
 #dg-intro[hidden] { display: none !important; }
 #dg-intro { position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center; background: #000; isolation: isolate; }
-#dg-intro-video { display: block; width: auto; height: auto; max-width: 90vw; max-height: 82vh; max-height: 82dvh; object-fit: contain; }
+#dg-intro-video { position: absolute; top: 50%; left: 50%; display: block; width: auto; height: auto; max-width: 82vh; max-width: 82dvh; max-height: 90vw; object-fit: contain; transform: translate(-50%, -50%) rotate(-90deg); transform-origin: center; }
 #dg-intro-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(52vw, 560px); height: auto; max-height: 82vh; object-fit: contain; opacity: 0; transition: opacity 130ms ease; pointer-events: none; }
 #dg-intro.dg-intro-logo-on #dg-intro-logo { opacity: 1; }
 #dg-intro-skip, #dg-intro-play { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); right: 22px; background: #000; color: #ff0000; font: 700 12px Arial,sans-serif; letter-spacing: .12em; border: 1px solid #650000; padding: 10px 14px; cursor: pointer !important; }
@@ -1651,7 +1651,7 @@ html.dg-intro-reveal .site { animation: dg-red-glitch 480ms steps(1,end) both; }
   </filter></defs>
 </svg>
 <div id="dg-intro" hidden aria-label="Digital Guts introduction">
-  <video id="dg-intro-video" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
+  <video id="dg-intro-video" autoplay muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
   <img id="dg-intro-logo" srcset="/optimized/v1/logo-320.webp 320w, /optimized/v1/logo-640.webp 640w, /optimized/v1/logo-960.webp 960w, /optimized/v1/logo-1200.webp 1200w, /optimized/v1/logo-1400.webp 1400w" sizes="(max-width: 538px) 78vw, (max-width: 700px) 420px, (max-width: 1076px) 52vw, 560px" src="LOGO.PNG" alt="" aria-hidden="true" decoding="async" onerror="if(this.hasAttribute('srcset')){this.removeAttribute('srcset');event.stopImmediatePropagation();return;}">
   <button type="button" id="dg-intro-play" hidden>PLAY INTRO</button>
   <button type="button" id="dg-intro-skip">SKIP</button>
@@ -1682,7 +1682,7 @@ html.dg-intro-reveal .site { animation: dg-red-glitch 480ms steps(1,end) both; }
     if (Number.isFinite(video.duration) && video.currentTime >= video.duration / 2) intro.classList.add('dg-intro-logo-on');
     frame = requestAnimationFrame(checkTime);
   }
-  video.defaultMuted = true; video.muted = true; video.playsInline = true; video.preload = "auto";
+  video.defaultMuted = true; video.muted = true; video.playsInline = true; video.autoplay = true; video.preload = "auto";
   const setRate = () => { try { video.playbackRate = 0.7; } catch (_) {} };
   setRate(); video.addEventListener("loadedmetadata", setRate);
   intro.hidden = false; html.classList.add('dg-intro-playing');
