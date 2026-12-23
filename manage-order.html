@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Order — Digital Guts</title>
+<link rel="canonical" href="https://digitalguts.org/manage-order.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/support.css">
+<style>
+.dg-support-form { margin: 18px 0 28px; padding: 20px; border: 1px solid #ff0000; }
+.dg-support-form label { display:block; margin: 12px 0 6px; font-weight:bold; }
+.dg-support-form input, .dg-support-form select, .dg-support-form textarea {
+  display:block; box-sizing:border-box; width:100%; padding:12px; background:#000;
+  border:1px solid #ff0000; color:#fff; font:inherit; border-radius:0;
+}
+.dg-support-form input:focus, .dg-support-form select:focus, .dg-support-form textarea:focus,
+.dg-support-form button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.dg-support-form button { display:block; margin-top:16px; padding:12px 18px; background:#ff0000;
+  color:#000; border:1px solid #ff0000; font:inherit; font-weight:bold; text-transform:uppercase; cursor:pointer; }
+.dg-support-form button:disabled { opacity:.6; }
+.dg-support-result { margin-top:16px; color:inherit; overflow-wrap:anywhere; }
+.dg-support-result p { margin:8px 0; }
+.dg-support-form .dg-test-note { font-size:.9em; }
+.dg-receipt-card { border:1px solid currentColor; padding:16px; margin:16px 0; }
+.dg-receipt-card h3 { margin:0 0 12px; font-size:1.15em; }
+.dg-receipt-card h4 { margin:12px 0 6px; }
+.dg-receipt-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; border-bottom:1px solid #555; padding:8px 0; }
+.dg-receipt-row span:last-child { white-space:nowrap; flex-shrink:0; }
+.dg-receipt-total { font-weight:bold; border-bottom:0; font-size:1.1em; }
+.dg-receipt-address { font-style:normal; margin:8px 0; line-height:1.5; }
+.dg-package { border-top:1px solid #555; padding:12px 0; }
+.dg-package a { display:inline-block; text-decoration:underline; padding:8px 0; }
+@media print {
+  html,body,main.wrap { background:#fff!important;color:#000!important;margin:0!important;padding:0!important;max-width:none!important; }
+  main.wrap > :not(.dg-support-form), .dg-support-form > :not(#dg-support-result), #dg-support-result button { display:none!important; }
+  .dg-support-form, .dg-receipt-card { border:0!important;padding:0!important;margin:12px 0!important; }
+  .dg-receipt-card, .dg-package, .dg-receipt-row { break-inside:avoid; }
+  #dg-support-result, #dg-support-result * { color:#000!important;background:transparent!important; }
+  #dg-support-result a { text-decoration:underline; }
+}
+@media(max-width:600px){.dg-support-form{padding:12px;}}
+[hidden]{display:none!important;}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/">Digital Guts</a>
+  <nav class="nav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/#merch">Merch</a>
+  </nav>
+  <h1>Manage Order</h1>
+
+
+  <p>Verify your checkout email to securely view your order, receipt, delivery address and package tracking.</p>
+  <h2>Find your order</h2>
+  <form class="dg-support-form" id="dg-support-form">
+    <p class="dg-test-note">Use the order code and email from your confirmation receipt.</p>
+    <label for="dg-order-id">Order number</label>
+    <input id="dg-order-id" name="orderId" type="text" required maxlength="32" pattern="[A-Fa-f0-9]{32}" autocomplete="off" spellcheck="false" placeholder="32-character order number">
+    <label for="dg-order-email">Email used at checkout</label>
+    <input id="dg-order-email" name="email" type="email" required maxlength="254" autocomplete="email">
+
+    <div id="dg-verification" aria-label="Security verification"></div>
+    <button type="submit">Send verification code</button>
+    <div id="dg-start-message" role="status"></div>
+  </form>
+  <form class="dg-support-form" id="dg-code-form" hidden>
+    <label for="dg-code">Six-digit verification code</label>
+    <input id="dg-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit">Verify and view order</button>
+    <button type="button" id="dg-restart">Start again</button>
+    <div id="dg-code-message" role="status"></div>
+  </form>
+  <section class="dg-support-form" id="dg-view" hidden>
+    <button type="button" id="dg-signout">Close order</button>
+    <p id="dg-session-message" role="status"></p>
+    <div id="dg-support-result" class="dg-support-result" aria-live="polite"></div>
+  </section>
+  
+  <p>Need help? <a href="mailto:support@digitalguts.org">support@digitalguts.org</a></p>
+  <h2>How to manage your order</h2>
+  <ul>
+    <li>Enter your order number and checkout email, then enter the verification code sent to your inbox.</li>
+    <li>When a package has shipped, follow its tracking link or search its tracking number on the carrier website.</li>
+    <li>Tracking updates can take a day or so to appear after the label is created.</li>
+  </ul>
+  <h2>Need to change your delivery address?</h2>
+<p>After verifying your order, submit an address-change request for review. Address changes are not guaranteed and depend on fulfillment and shipping status. Additional charges may apply, but submitting a request never charges a payment method. The store will contact you to review the request.</p>
+<h2>No tracking information yet?</h2>
+  <p>Your order may still be in production, and tracking is available once it ships. If you're still waiting, contact us with your order number and checkout email.</p>
+  <p>Contact: <a href="mailto:support@digitalguts.org">support@digitalguts.org</a></p>
+  <h2>Orders with more than one item</h2>
+  <p>Items in the same order can be made in different places, so they may ship separately and arrive on different days. Tracking will appear separately for each package when available.</p>
+  <p>For delivery details, see <a href="/shipping-delivery.html">Shipping and Delivery</a>.</p>
+
+
+  <footer class="footer">
+    <div><h3>Support</h3>
+      <a href="/tracking.html">Tracking Order</a>
+      <a href="/manage-order.html" aria-current="page">Manage Order</a>
+      <a href="/shipping-delivery.html">Shipping and Delivery</a>
+      <a href="/return-refund.html">Return and Refund</a></div>
+    <div><h3>Info</h3>
+      <a href="/about.html">About</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms and Conditions</a></div>
+    <div><h3>Contact</h3><a href="mailto:support@digitalguts.org">support@digitalguts.org</a></div>
+  </footer>
+  <p class="copy">&copy; 2026 Digital Guts. All rights reserved.</p>
+
+</main>
+
+<script src="/dg-security.js"></script>
+<script>
+(function () {
+  var e = 'support@digitalguts.org';
+  document.querySelectorAll('[data-dg-email]').forEach(function (n) {
+    if (e) { var a = document.createElement('a'); a.href = 'mailto:' + e; a.textContent = e; n.textContent = ''; n.appendChild(a); }
+    
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const form=document.getElementById("dg-support-form");
+  const output=document.getElementById("dg-support-result");
+  const button=form.querySelector("button[type=submit]");
+  const element=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n;};
+  const add=(text,parent=output)=>element("p",text,parent);
+  const money=c=>Number.isSafeInteger(c)?new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100):"Unavailable";
+  const line=(parent,label,value,total=false)=>{const n=element("div",null,parent,"dg-receipt-row"+(total?" dg-receipt-total":""));element("span",label,n);element("span",value,n);};
+  const localDate=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return "";const d=new Date(v+"T12:00:00Z");return Number.isFinite(d.getTime())?d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}):"";};
+  const codeForm=document.getElementById("dg-code-form"), view=document.getElementById("dg-view");
+  const startMessage=document.getElementById("dg-start-message"), codeMessage=document.getElementById("dg-code-message");
+  let challenge=null, token=null, timer=null, generation=0;
+  async function post(path,body){
+    const response=await fetch("https://dry-leaf-094d.digitalguts15.workers.dev"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",credentials:"omit"});
+    const data=await response.json();
+    if(!response.ok)throw new Error(response.status===404?"Manage Order is currently unavailable. Please contact support.":data.error||"Unable to complete your request.");
+    return data;
+  }
+  function reset(message=""){
+    generation++; clearTimeout(timer); token=null; challenge=null;
+    output.replaceChildren(); view.hidden=true; codeForm.hidden=true; form.hidden=false;
+    form.reset(); codeForm.reset(); startMessage.textContent=message; codeMessage.textContent="";
+  }
+  document.getElementById("dg-restart").addEventListener("click",()=>reset());
+  document.getElementById("dg-signout").addEventListener("click",()=>{const old=token;reset("Order closed.");if(old)post("/manage-logout",{token:old}).catch(()=>{});});
+  window.addEventListener("pagehide",()=>reset());
+  form.addEventListener("submit",async event=>{
+    event.preventDefault(); if(button.disabled)return; button.disabled=true;
+    const g=generation; startMessage.textContent="Please wait…";
+    try{
+      const payload=Object.fromEntries(new FormData(form));
+      payload.turnstileToken=await window.DG_SECURITY.token(document.getElementById("dg-verification"),"manage");
+      const data=await post("/manage-start",payload);
+      if(g!==generation)return;
+      if(typeof data.challenge!=="string")throw new Error("Verification unavailable.");
+      challenge=data.challenge; form.hidden=true; codeForm.hidden=false; form.reset();
+      codeMessage.textContent="If the order details match, a code will be sent. It expires in 10 minutes.";
+      document.getElementById("dg-code").focus();
+    }catch(e){if(g===generation)startMessage.textContent=e.message;}finally{button.disabled=false;}
+  });
+  codeForm.addEventListener("submit",async event=>{
+    event.preventDefault(); const submit=codeForm.querySelector("button[type=submit]");
+    if(submit.disabled)return; submit.disabled=true; const g=generation;
+    try{
+      const verified=await post("/manage-verify",{challenge,code:document.getElementById("dg-code").value});
+      if(g!==generation)return;
+      if(!/^[a-f0-9]{64}$/.test(verified.token||"")||verified.expiresIn!==900)throw new Error("Verification unavailable.");
+      token=verified.token; challenge=null; codeForm.reset();
+      timer=setTimeout(()=>reset("Session expired. Verify your email again."),900000);
+      const data=await post("/manage-details",{token});
+      if(g!==generation)return;
+      if(data.test!==false)throw new Error("Order unavailable.");
+      codeForm.hidden=true; view.hidden=false;
+      document.getElementById("dg-session-message").textContent="Verified session. Expires after 15 minutes.";
+      output.replaceChildren();
+      const receipt=element("section",null,output,"dg-receipt-card");
+      element("h3","Digital Guts — payment receipt",receipt);
+      add("Order number: "+data.orderId,receipt);
+      add("Order status: "+data.status,receipt);
+      if(data.receipt&&Array.isArray(data.receipt.items)){
+        const r=data.receipt;
+        element("h4","Items purchased",receipt);
+        r.items.forEach(i=>line(receipt,i.qty+" × "+i.name,money(i.qty*i.price)));
+        line(receipt,"Merchandise",money(r.subtotal));
+        line(receipt,"Shipping & handling",money(r.shipping));
+        if(r.adjustment>0)line(receipt,"Destination cost adjustment",money(r.adjustment));
+        line(receipt,"Sales tax",money(r.tax));
+        line(receipt,"Original payment (USD)",money(r.total),true);
+        add("This receipt reflects the original payment. Any refunds are processed separately.",receipt);
+        element("h4","Shipping address",receipt);
+        if(data.shippingAddress){
+          const a=data.shippingAddress, address=element("address",null,receipt,"dg-receipt-address");
+          [a.name,a.line1,a.line2,[a.city,a.state,a.postalCode].filter(Boolean).join(", "),a.country].filter(Boolean).forEach(v=>element("div",v,address));
+        }else add("The shipping address is unavailable. Contact support if you need a copy.",receipt);
+        const print=element("button","Print / save receipt as PDF",receipt);print.type="button";print.addEventListener("click",()=>window.print());
+      } else add("Full receipt details are not available yet. Refer to your confirmation email.",receipt);
+      const tracking=element("section",null,output,"dg-receipt-card");
+      element("h3","Package tracking",tracking);
+      const shipments=Array.isArray(data.shipments)?data.shipments:[];
+      if(!shipments.length)add("No package tracking information is available yet. Please check again later.",tracking);
+      shipments.forEach((shipment,i)=>{
+        const card=element("section",null,tracking,"dg-package");
+        element("h4","Package "+(i+1),card);
+        add(shipment.delivered?"Delivered":shipment.shipped||data.status==="Shipped"||data.status==="Partially shipped"?"Shipped":"Preparing shipment",card);
+        add("Carrier: "+(shipment.carrier||"Carrier"),card);
+        if(shipment.number)add("Tracking number: "+shipment.number,card);
+        if(shipment.estimate){
+          const a=localDate(shipment.estimate.from),b=localDate(shipment.estimate.to);
+          if(a&&b)add("Estimated delivery: "+(a===b?a:a+" – "+b)+" (not guaranteed)",card);
+          else add("Estimated delivery: not available yet",card);
+        }else if(!shipment.delivered)add("Estimated delivery: not available yet",card);
+        if(Array.isArray(shipment.items))shipment.items.forEach(item=>add(item.qty+" × "+item.name,card));
+        if(shipment.url){
+          try {const url=new URL(shipment.url);if(url.protocol==="https:"&&!url.username&&!url.password){
+            const a=element("a","Track package on carrier's website",card);a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";
+          }}catch{}
+        }
+      });
+      if(shipments.length)add("Packages may arrive separately. Carrier updates can take time to appear.",tracking);
+      const change=element("section",null,output,"dg-receipt-card");
+      element("h3","Request delivery address change",change);
+      add("Submitting a request does not change your address. Additional shipping costs or taxes may apply. Changes depend on fulfillment and carrier restrictions.",change);
+      const history=element("div",null,change), message=element("p",null,change);message.setAttribute("role","status");
+      async function refresh(){
+        const result=await post("/manage-address-status",{token});
+        if(g!==generation)return;
+        if(result.test!==false)throw new Error("Order unavailable.");
+        history.replaceChildren();
+        const statuses={pending:"Awaiting store review",under_review:"Under review",awaiting_payment:"Awaiting payment",processing:"Processing — address change not confirmed",completed:"Address change confirmed",declined:"Request declined",cancelled:"Request cancelled",failed:"Contact support for assistance"};
+        for(const r of result.requests||[]){
+          const entry=element("div",null,history);
+          add("Request status: "+(statuses[r.status]||"Contact support"),entry);
+          if(r.status==="pending"){
+            const cancel=element("button","Cancel request",entry);cancel.type="button";
+            cancel.onclick=async()=>{cancel.disabled=true;try{await post("/manage-address-cancel",{token,requestId:r.id});await refresh();}catch(e){message.textContent=e.message;}finally{cancel.disabled=false;}};
+          }
+
+        }
+      }
+      const af=element("form",null,change);const fields=[["name","Full name",100],["line1","Address line 1",150],["line2","Address line 2",150],["city","City",100],["state","State / province",50],["postalCode","Postal code",20],["country","Two-letter country code",2]];
+      for(const [key,label,max] of fields){const l=element("label",label,af),input=element("input",null,l);input.name=key;input.maxLength=max;input.required=["name","line1","city","country"].includes(key);input.value=data.shippingAddress?.[key]||"";}
+      const ack=element("label",null,af),check=element("input",null,ack);check.type="checkbox";check.required=true;ack.appendChild(document.createTextNode(" I understand that changes are not guaranteed and charges require separate approval."));
+      const send=element("button","Submit request",af);send.type="submit";af.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{const result=await post("/manage-address-request",{token,address:Object.fromEntries(new FormData(af)),acknowledged:check.checked});if(g!==generation)return;message.textContent=result.message;await refresh();}catch(e){message.textContent=e.message;}finally{send.disabled=false;}};
+      refresh().catch(e=>{if(g===generation)message.textContent=e.message;});
+
+    } catch(e) {
+      if(g===generation){if(token)reset(e.message);else codeMessage.textContent=e.message||"Unable to verify. Please try again.";}
+    } finally {submit.disabled=false;}
+  });
+})();
+</script>
+</body>
+</html>
