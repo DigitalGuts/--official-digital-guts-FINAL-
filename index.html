@@ -569,6 +569,34 @@ h1 {
   box-shadow: 0 0 22px rgba(255, 0, 0, .28);
 }
 
+/* Music covers: fill the release row while keeping the divider gap. */
+#music-panel .release {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 4px 0;
+  align-items: center;
+}
+#music-panel .release > div:first-child {
+  min-width: 0;
+  padding: 8px 0;
+}
+#music-panel .release-cover {
+  display: block;
+  width: clamp(76px, 26vw, 86px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#music-panel .release-cover:hover,
+#music-panel .release-cover:focus-visible {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--red);
+}
+#music-panel .release-cover:focus-visible {
+  outline: 1px solid var(--red);
+  outline-offset: 1px;
+}
+
 .cover-picker {
   display: block;
   margin-top: 5px;
