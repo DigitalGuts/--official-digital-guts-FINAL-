@@ -1568,6 +1568,42 @@ body.merch-mode .releases-section {
 .dg-product-preview a { color:#e0e0e0; text-decoration:underline; }
 .dg-product-preview a:hover {color:var(--red);}
 @media(max-width:800px){ #merch-panel .merch-cat { font-size:13px; } #merch-panel .merch-card .merch-price {font-size:14px;} #merch-panel .merch-footer a,#merch-panel .merch-footer span {font-size:13px;} }
+
+/* Homepage finishing touches, scoped to existing elements. */
+#music-panel .dg-latest-release::after {
+  content: "✦";
+  display: inline-block;
+  color: var(--red);
+  font-size: .64em;
+  margin-left: .42em;
+  vertical-align: .13em;
+}
+.social-footer .footer-link-star { transition: text-shadow 150ms ease; }
+.social-footer .footer-link-item:hover .footer-link-star,
+.social-footer .footer-link-item:focus-within .footer-link-star {
+  text-shadow: 0 0 5px rgba(255,0,0,.85), 0 0 10px rgba(255,0,0,.5);
+}
+.music-tab-panel.dg-tab-glitch { animation: dg-tab-glitch 180ms steps(1,end); }
+@keyframes dg-tab-glitch {
+  0%, 100% { transform: none; }
+  22% { transform: translateX(2px); }
+  48% { transform: translateX(-2px); }
+  72% { transform: translateX(1px); }
+}
+#center-overlay.dg-logo-intro { animation: dg-logo-intro 520ms steps(1,end); image-rendering: pixelated; }
+@keyframes dg-logo-intro {
+  0% { clip-path: polygon(0 0,100% 0,100% 25%,80% 25%,80% 12%,60% 12%,60% 35%,40% 35%,40% 20%,20% 20%,20% 40%,0 40%); }
+  26% { clip-path: polygon(0 0,100% 0,100% 45%,80% 45%,80% 35%,60% 35%,60% 60%,40% 60%,40% 44%,20% 44%,20% 65%,0 65%); }
+  56% { clip-path: polygon(0 0,100% 0,100% 80%,80% 80%,80% 67%,60% 67%,60% 90%,40% 90%,40% 72%,20% 72%,20% 85%,0 85%); }
+  80%, 100% { clip-path: inset(0); }
+}
+.spiral-card { pointer-events: auto; padding: 0; border: 0; }
+.spiral-card:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+#dg-photo-viewer .art-lightbox-image { max-height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .music-tab-panel.dg-tab-glitch, #center-overlay.dg-logo-intro { animation: none; }
+  .social-footer .footer-link-star { transition: none; }
+}
 </style>
 </head>
 
@@ -1603,7 +1639,7 @@ body.merch-mode .releases-section {
       <!-- THREE DEFINITIONS OF LOVE -->
       <article class="release">
         <div>
-          <h3 class="release-title">Three Definitions of Love</h3>
+          <h3 class="release-title dg-latest-release" aria-label="Three Definitions of Love, latest release">Three Definitions of Love</h3>
           <div class="release-meta">2026 · Single</div>
           <div class="release-links">
             <a href="https://open.spotify.com/track/2dbccRRCV12QBoVsEwYb6S" target="_blank" rel="noopener">Spotify</a>
@@ -1845,6 +1881,11 @@ body.merch-mode .releases-section {
   </section>
 </main>
 
+<div class="art-lightbox" id="dg-photo-viewer" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button type="button" class="art-lightbox-close" aria-label="Close photo viewer">×</button>
+  <img class="art-lightbox-image" alt="">
+</div>
+
 <!-- CENTERED FOREGROUND IMAGE -->
 <img id="center-overlay" srcset="/optimized/v1/logo-320.webp 320w, /optimized/v1/logo-640.webp 640w, /optimized/v1/logo-960.webp 960w, /optimized/v1/logo-1200.webp 1200w, /optimized/v1/logo-1400.webp 1400w" sizes="(max-width: 538px) 78vw, (max-width: 700px) 420px, (max-width: 1076px) 52vw, 560px" src="LOGO.PNG" alt="" aria-hidden="true" fetchpriority="high" onerror="if(this.hasAttribute('srcset')){this.removeAttribute('srcset');event.stopImmediatePropagation();return;}">
 
@@ -1857,6 +1898,18 @@ body.merch-mode .releases-section {
 <div id="love-message" role="dialog" aria-label="I LOVE YOU TOO" tabindex="0">I LOVE YOU TOO</div>
 
 <script>
+(() => {
+  const logo = document.getElementById('center-overlay');
+  if (!logo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function revealLogo() {
+    if (logo.classList.contains('dg-logo-intro')) return;
+    logo.classList.add('dg-logo-intro');
+    logo.addEventListener('animationend', () => logo.classList.remove('dg-logo-intro'), { once: true });
+    setTimeout(() => logo.classList.remove('dg-logo-intro'), 650);
+  }
+  if (logo.complete && logo.naturalWidth) revealLogo();
+  else logo.addEventListener('load', revealLogo, { once: true });
+})();
 /* =====================================
    DIGITAL GUTS SHUFFLE TITLE
 ===================================== */
@@ -2087,8 +2140,11 @@ const galleryImages = [
 
 // Gallery images may be uploaded beside index.html or inside /images.
 const spiralCards = galleryImages.map((fileName, index) => {
-  const card = document.createElement("div");
+  const card = document.createElement("button");
+  card.type = "button";
   card.className = "spiral-card";
+  card.setAttribute("aria-label", "Enlarge Digital Guts photo " + (index + 1));
+  card.addEventListener("click", event => { if (event.detail === 0) openSpiralPhoto(card); });
 
   const img = document.createElement("img");
   img.alt = `Digital Guts photo ${index + 1}`;
@@ -2142,6 +2198,53 @@ let spiralLastY = 0;
 let spiralVelocity = 0;
 let spiralPaused = false;
 let spiralFrameTime = 0;
+let spiralPress = null;
+const spiralPhotoViewer = document.getElementById("dg-photo-viewer");
+const spiralPhotoImage = spiralPhotoViewer.querySelector("img");
+const spiralPhotoClose = spiralPhotoViewer.querySelector("button");
+const spiralMain = spiralStage.closest("main");
+let spiralPhotoTrigger = null, spiralPreviousOverflow = "", spiralPreviousInert = false;
+function openSpiralPhoto(card) {
+  if (!spiralPhotoViewer.hidden) return;
+  const image = card.querySelector("img");
+  if (!image || !image.complete || !image.naturalWidth) return;
+  const fallback = image.currentSrc;
+  spiralPhotoImage.onerror = () => {
+    spiralPhotoImage.onerror = null;
+    if (fallback && fallback !== spiralPhotoImage.src) spiralPhotoImage.src = fallback;
+  };
+  spiralPhotoImage.alt = image.alt;
+  spiralPhotoImage.src = image.src || fallback;
+  spiralPhotoTrigger = card;
+  spiralPreviousOverflow = document.body.style.overflow;
+  spiralPreviousInert = spiralMain.inert;
+  spiralPhotoViewer.hidden = false;
+  spiralMain.inert = true;
+  document.body.style.overflow = "hidden";
+  spiralPhotoClose.focus({preventScroll:true});
+}
+function closeSpiralPhoto() {
+  if (spiralPhotoViewer.hidden) return;
+  spiralPhotoViewer.hidden = true;
+  spiralPhotoImage.onerror = null;
+  spiralPhotoImage.removeAttribute("src");
+  document.body.style.overflow = spiralPreviousOverflow;
+  spiralMain.inert = spiralPreviousInert;
+  const card = spiralPhotoTrigger;
+  spiralPhotoTrigger = null;
+  if (card) card.focus({preventScroll:true});
+}
+spiralPhotoClose.addEventListener("click", closeSpiralPhoto);
+spiralPhotoViewer.addEventListener("click", event => { if (event.target === spiralPhotoViewer) closeSpiralPhoto(); });
+document.addEventListener("keydown", event => {
+  if (spiralPhotoViewer.hidden) return;
+  if (event.key === "Escape" || event.key === "Tab") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.key === "Escape") closeSpiralPhoto();
+    else spiralPhotoClose.focus();
+  }
+}, true);
 
 function renderSpiral() {
   const stageRect = spiralStage.getBoundingClientRect();
@@ -2178,7 +2281,7 @@ function animateSpiral(timestamp) {
   const delta = Math.min(timestamp - spiralFrameTime, 40);
   spiralFrameTime = timestamp;
 
-  if (!spiralDragging && !spiralPaused) {
+  if (!spiralDragging && !spiralPaused && spiralPhotoViewer.hidden) {
     spiralAngle += spiralConfig.speed * delta * .00025;
   }
 
@@ -2189,7 +2292,8 @@ function animateSpiral(timestamp) {
 requestAnimationFrame(animateSpiral);
 
 spiralStage.addEventListener("pointerdown", event => {
-  if (event.button !== 0) return;
+  if (event.button !== 0 || spiralPress) return;
+  spiralPress = { id: event.pointerId, card: event.target.closest(".spiral-card"), x: event.clientX, y: event.clientY, moved: false };
   spiralDragging = true;
   spiralLastX = event.clientX;
   spiralLastY = event.clientY;
@@ -2199,7 +2303,11 @@ spiralStage.addEventListener("pointerdown", event => {
 });
 
 spiralStage.addEventListener("pointermove", event => {
-  if (!spiralDragging) return;
+  if (!spiralDragging || !spiralPress || event.pointerId !== spiralPress.id) return;
+  if (!spiralPress.moved) {
+    if (Math.hypot(event.clientX - spiralPress.x, event.clientY - spiralPress.y) < 6) return;
+    spiralPress.moved = true;
+  }
 
   const dx = event.clientX - spiralLastX;
   const dy = event.clientY - spiralLastY;
@@ -2217,12 +2325,16 @@ spiralStage.addEventListener("pointermove", event => {
 });
 
 function endSpiralDrag(event) {
+  if (!spiralPress || event.pointerId !== spiralPress.id) return;
+  const press = spiralPress;
+  spiralPress = null;
   spiralDragging = false;
   spiralStage.classList.remove("dragging");
 
   if (spiralStage.hasPointerCapture(event.pointerId)) {
     spiralStage.releasePointerCapture(event.pointerId);
   }
+  if (event.type === "pointerup" && !press.moved && press.card && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 6) openSpiralPhoto(press.card);
 }
 
 spiralStage.addEventListener("pointerup", endSpiralDrag);
@@ -2575,6 +2687,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   const panels = Array.from(document.querySelectorAll('.music-tab-panel'));
 
   function activateTab(tab, moveFocus = false, preserveProductUrl = false) {
+    const changed = tab.getAttribute('aria-selected') !== 'true';
     tabs.forEach((item) => {
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected));
@@ -2582,6 +2695,8 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     });
     panels.forEach((panel) => {
       panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+      panel.classList.remove('dg-tab-glitch');
+      if (changed && !panel.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) panel.classList.add('dg-tab-glitch');
     });
     document.body.classList.toggle('art-mode', tab.id === 'art-tab' || tab.id === 'merch-tab');
     document.body.classList.toggle('merch-mode', tab.id === 'merch-tab');
