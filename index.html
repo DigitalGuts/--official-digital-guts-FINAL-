@@ -466,12 +466,20 @@ h1 {
   width: 4px;
   border-radius: 3px;
   background: #2f1717;
+  opacity: .5;
+  transition: opacity 160ms ease;
   cursor: pointer;
   touch-action: none;
   z-index: 2;
 }
 .dg-music-scroll-thumb { position: absolute; width: 100%; background: var(--red); border-radius: 3px; pointer-events: none; }
+.dg-music-scroll-track:hover,
+.dg-music-scroll-track:active,
+.dg-music-scroll-track:focus-visible,
+.dg-music-scroll-track.is-dragging,
+.dg-music-scroll-track.is-scrolling { opacity: 1; }
 .dg-music-scroll-track:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dg-music-scroll-track { transition: none; } }
 
 /* =====================================
    RELEASE LIST
@@ -4101,6 +4109,7 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   const mobile = matchMedia('(max-width: 800px)');
   let frame = 0;
   let dragOffset = 0;
+  let fadeTimer = 0;
   function update() {
     frame = 0;
     const active = !panel.hidden && !mobile.matches && getComputedStyle(list).overflowY === 'auto';
@@ -4133,9 +4142,11 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     const r = thumb.getBoundingClientRect();
     dragOffset = e.clientY >= r.top && e.clientY <= r.bottom ? e.clientY - r.top : r.height / 2;
     track.setPointerCapture(e.pointerId);
+    track.classList.add('is-dragging');
     moveThumb(e);
   });
   track.addEventListener('pointermove', e => { if (track.hasPointerCapture(e.pointerId)) moveThumb(e); });
+  track.addEventListener('lostpointercapture', () => track.classList.remove('is-dragging'));
   track.addEventListener('keydown', e => {
     const steps = { ArrowDown: 40, ArrowUp: -40, PageDown: list.clientHeight, PageUp: -list.clientHeight };
     if (e.key === 'Home') list.scrollTop = 0;
@@ -4144,7 +4155,13 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
     else return;
     e.preventDefault();
   });
-  list.addEventListener('scroll', schedule, { passive: true });
+  list.addEventListener('scroll', () => {
+    schedule();
+    if (panel.hidden) return;
+    track.classList.add('is-scrolling');
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => track.classList.remove('is-scrolling'), 450);
+  }, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   new MutationObserver(schedule).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   if (typeof ResizeObserver === 'function') {
