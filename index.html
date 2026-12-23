@@ -597,8 +597,33 @@ h1 {
 
 .social-links {
   display: flex;
-  gap: 15px;
+  gap: 8px 17px;
   flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.social-footer .footer-link-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.social-footer .footer-link-star {
+  color: var(--red);
+  font-size: 14.7px;
+  line-height: 1;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.social-footer .footer-catalog-links {
+  margin-top: 19px;
+}
+
+.social-footer .footer-catalog-links a {
+  font-size: 12px;
 }
 
 .contact-row {
@@ -1721,16 +1746,18 @@ body.merch-mode .releases-section {
     <!-- SOCIALS -->
     <footer class="social-footer">
       <nav class="social-links" aria-label="Social links">
-        <a href="/music/">Music catalog</a>
-        <a href="/products/">Merch catalog</a>
-        <a href="/videos/">Music videos</a>
-        <a href="/art/">Artwork</a>
-        <a href="https://www.instagram.com/peevetheworld/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://open.spotify.com/artist/2a7MeWLhOfpZWJwJs1dx9Q" target="_blank" rel="noopener">Spotify</a>
-        <a href="https://music.apple.com/us/artist/digital-guts/1895991269" target="_blank" rel="noopener">Apple Music</a>
-        <a href="https://on.soundcloud.com/3rWO5lE4peYsgQdjD4" target="_blank" rel="noopener">SoundCloud</a>
-        <a href="https://www.youtube.com/channel/UCGlvpt0tkvmD2pDudQeclkg" target="_blank" rel="noopener">YouTube</a>
-        <a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="https://www.instagram.com/peevetheworld/" target="_blank" rel="noopener">Instagram</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="https://open.spotify.com/artist/2a7MeWLhOfpZWJwJs1dx9Q" target="_blank" rel="noopener">Spotify</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="https://music.apple.com/us/artist/digital-guts/1895991269" target="_blank" rel="noopener">Apple Music</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="https://on.soundcloud.com/3rWO5lE4peYsgQdjD4" target="_blank" rel="noopener">SoundCloud</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="https://www.youtube.com/channel/UCGlvpt0tkvmD2pDudQeclkg" target="_blank" rel="noopener">YouTube</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="mailto:digitalguts15@gmail.com">digitalguts15@gmail.com</a></span>
+      </nav>
+      <nav class="social-links footer-catalog-links" aria-label="Site navigation">
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="/music/">Music catalog</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="/products/">Merch catalog</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="/videos/">Music videos</a></span>
+        <span class="footer-link-item"><span class="footer-link-star" aria-hidden="true">✦</span><a href="/art/">Artwork</a></span>
       </nav>
     </footer>
 
