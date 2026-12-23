@@ -457,6 +457,52 @@ h1 {
   background: var(--dark);
 }
 
+/* Music-only scroll affordance: preserve the existing release scroller. */
+.releases-section.dg-music-scroll-active {
+  scrollbar-color: var(--red) #2f1717;
+  scrollbar-width: thin;
+}
+.releases-section.dg-music-scroll-active::-webkit-scrollbar-track { background: #2f1717; }
+.releases-section.dg-music-scroll-active::-webkit-scrollbar-thumb { background: var(--red); border-radius: 3px; }
+.dg-music-scroll-cue[hidden], .dg-music-scroll-track[hidden] { display: none !important; }
+.dg-music-scroll-cue {
+  flex: 0 0 auto;
+  width: calc(100% - 140px);
+  min-height: 34px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-top: 1px solid rgba(196,196,196,.18);
+  padding-right: 8px;
+}
+.dg-music-scroll-button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--red);
+  font: 700 11px/1.5 Arial, Helvetica, sans-serif;
+  letter-spacing: .18em;
+  padding: 7px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.dg-music-scroll-button span { font-size: 17px; line-height: 1; }
+.dg-music-scroll-button:hover, .dg-music-scroll-button:focus-visible { color: #fff; }
+.dg-music-scroll-button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+.dg-music-scroll-button:disabled { visibility: hidden; }
+/* Fallback for systems that automatically hide native scrollbars. */
+.dg-music-scroll-track {
+  position: absolute;
+  width: 4px;
+  border-radius: 3px;
+  background: #2f1717;
+  pointer-events: none;
+  z-index: 2;
+}
+.dg-music-scroll-thumb { position: absolute; width: 100%; background: var(--red); border-radius: 3px; }
+
 /* =====================================
    RELEASE LIST
 ===================================== */
@@ -1739,6 +1785,11 @@ body.merch-mode .releases-section {
         <p class="merch-copy">&copy; 2026 Digital Guts. All rights reserved.</p>
       </div>
     </section>
+
+    <div class="dg-music-scroll-track" aria-hidden="true" hidden><div class="dg-music-scroll-thumb"></div></div>
+    <div class="dg-music-scroll-cue" hidden>
+      <button type="button" class="dg-music-scroll-button" aria-controls="music-panel">SCROLL FOR MORE <span aria-hidden="true">↓</span></button>
+    </div>
 
     <!-- BIO -->
     <section class="bio-section">
@@ -3926,6 +3977,61 @@ X#XX#* X*X  *##XX#X     X#         X#     #*#
   var art = document.getElementById('art-tab');
   if (art) art.addEventListener('click', eager);
   if (location.hash === '#art') eager();
+})();
+</script>
+<script>
+(() => {
+  const panel = document.getElementById('music-panel');
+  const list = panel?.closest('.releases-section');
+  const cue = document.querySelector('.dg-music-scroll-cue');
+  const button = cue?.querySelector('.dg-music-scroll-button');
+  const track = document.querySelector('.dg-music-scroll-track');
+  const thumb = track?.querySelector('.dg-music-scroll-thumb');
+  const tabs = list?.querySelector('.music-tabs');
+  const column = list?.closest('.left-column');
+  if (!list || !cue || !button || !track || !thumb || !tabs || !column) return;
+  const mobile = matchMedia('(max-width: 800px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+  function update() {
+    frame = 0;
+    // Mobile already scrolls the whole page. Only add the desktop cue for Music.
+    const active = !panel.hidden && !mobile.matches && getComputedStyle(list).overflowY === 'auto';
+    const available = list.clientHeight + (cue.hidden ? 0 : cue.offsetHeight);
+    const needed = active && available > tabs.offsetHeight + 4 && list.scrollHeight > available + 1;
+    list.classList.toggle('dg-music-scroll-active', needed);
+    cue.hidden = !needed;
+    if (!needed) { button.disabled = true; track.hidden = true; return; }
+    const max = list.scrollHeight - list.clientHeight;
+    button.disabled = max <= 1 || list.scrollTop >= max - 2;
+    // Use the native draggable scrollbar when it occupies space; otherwise show
+    // a persistent overlay indicator without intercepting normal scrolling.
+    const overlay = max > 1 && list.offsetWidth - list.clientWidth <= 1;
+    track.hidden = !overlay;
+    if (overlay) {
+      const r = list.getBoundingClientRect(), c = column.getBoundingClientRect();
+      const top = Math.max(r.top, tabs.getBoundingClientRect().bottom) + 3;
+      const height = Math.max(0, r.bottom - top - 3);
+      const fraction = Math.min(1, list.clientHeight / list.scrollHeight);
+      track.style.top = (top - c.top) + 'px';
+      track.style.left = (r.right - c.left - 4) + 'px';
+      track.style.height = height + 'px';
+      thumb.style.height = (fraction * 100) + '%';
+      thumb.style.top = (Math.max(0, Math.min(1, list.scrollTop / max)) * (1 - fraction) * 100) + '%';
+    }
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  button.addEventListener('click', () => {
+    list.scrollBy({ top: Math.max(80, Math.floor((list.clientHeight - tabs.offsetHeight) * .8)), behavior: reduced.matches ? 'auto' : 'smooth' });
+  });
+  list.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  new MutationObserver(schedule).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(schedule);
+    observer.observe(list); observer.observe(panel); observer.observe(tabs);
+  }
+  schedule();
 })();
 </script>
 </body>
