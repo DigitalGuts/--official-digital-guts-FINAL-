@@ -1591,12 +1591,12 @@ body.merch-mode .releases-section {
 .social-footer .footer-link-item:focus-within .footer-link-star {
   color: #ff3030; text-shadow: 0 0 3px #ffb0b0, 0 0 7px #ff0000, 0 0 15px #ff0000, 0 0 24px rgba(255,0,0,.9);
 }
-.music-tab-panel.dg-tab-glitch { animation: dg-rgb-glitch 440ms steps(1,end) both; }
-@keyframes dg-rgb-glitch {
-  0%, 13% { filter: url(#dg-rgb-tear); transform: translateX(-7px); }
-  28% { filter: url(#dg-rgb-tear); transform: translateX(5px) skewX(-1deg); }
+.music-tab-panel.dg-tab-glitch { animation: dg-red-glitch 440ms steps(1,end) both; }
+@keyframes dg-red-glitch {
+  0%, 13% { filter: url(#dg-red-tear); transform: translateX(-7px); }
+  28% { filter: url(#dg-red-tear); transform: translateX(5px) skewX(-1deg); }
   44% { filter: none; transform: translateX(-2px); }
-  59% { filter: url(#dg-rgb-tear); transform: translateX(3px); }
+  59% { filter: url(#dg-red-tear); transform: translateX(3px); }
   76%, 100% { filter: none; transform: none; }
 }
 .dg-glitch-filters { position: absolute; width: 0; height: 0; pointer-events: none; overflow: hidden; }
@@ -1605,10 +1605,12 @@ body.merch-mode .releases-section {
 #dg-intro-video { display: block; width: auto; height: auto; max-width: 90vw; max-height: 82vh; max-height: 82dvh; object-fit: contain; }
 #dg-intro-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(52vw, 560px); height: auto; max-height: 82vh; object-fit: contain; opacity: 0; transition: opacity 130ms ease; pointer-events: none; }
 #dg-intro.dg-intro-logo-on #dg-intro-logo { opacity: 1; }
-#dg-intro-skip { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); right: 22px; background: #000; color: #ff0000; font: 700 12px Arial,sans-serif; letter-spacing: .12em; border: 1px solid #650000; padding: 10px 14px; cursor: pointer !important; }
-#dg-intro-skip:focus-visible { outline: 2px solid #ff0000; outline-offset: 4px; }
+#dg-intro-skip, #dg-intro-play { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); right: 22px; background: #000; color: #ff0000; font: 700 12px Arial,sans-serif; letter-spacing: .12em; border: 1px solid #650000; padding: 10px 14px; cursor: pointer !important; }
+#dg-intro-play { right: auto; left: 22px; }
+#dg-intro-play[hidden] { display: none !important; }
+#dg-intro-skip:focus-visible, #dg-intro-play:focus-visible { outline: 2px solid #ff0000; outline-offset: 4px; }
 html.dg-intro-playing .site, html.dg-intro-playing #center-overlay { visibility: hidden; }
-html.dg-intro-reveal .site { animation: dg-rgb-glitch 480ms steps(1,end) both; }
+html.dg-intro-reveal .site { animation: dg-red-glitch 480ms steps(1,end) both; }
 @media(max-width:700px) { #dg-intro-logo { width: min(78vw,420px); max-height: 68vh; } }
 @media(prefers-reduced-motion:reduce) { #dg-intro-logo { transition: none; } html.dg-intro-reveal .site { animation:none; } }
 .spiral-card { pointer-events: auto; padding: 0; border: 0; }
@@ -1619,7 +1621,7 @@ html.dg-intro-reveal .site { animation: dg-rgb-glitch 480ms steps(1,end) both; }
 #dg-photo-viewer .dg-photo-flight:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
 #dg-photo-viewer .dg-photo-flight img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; pointer-events: none; transition: opacity 160ms ease; }
 #dg-photo-viewer .dg-photo-thumb { object-fit: cover; opacity: 1; }
-#dg-photo-viewer .dg-photo-full { object-fit: contain; opacity: 0; }
+#dg-photo-viewer .dg-photo-full { object-fit: cover; opacity: 0; }
 #dg-photo-viewer .dg-photo-flight.has-full .dg-photo-thumb { opacity: 0; }
 #dg-photo-viewer .dg-photo-flight.has-full .dg-photo-full { opacity: 1; }
 .spiral-card.dg-photo-extracted { visibility: hidden; pointer-events: none; }
@@ -1633,35 +1635,35 @@ html.dg-intro-reveal .site { animation: dg-rgb-glitch 480ms steps(1,end) both; }
 
 <body>
 <svg class="dg-glitch-filters" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="0" height="0">
-  <defs><filter id="dg-rgb-tear" x="-12%" y="-8%" width="124%" height="116%" color-interpolation-filters="sRGB">
+  <defs><filter id="dg-red-tear" x="-12%" y="-8%" width="124%" height="116%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.002 0.19" numOctaves="1" seed="22" result="noise"/>
     <feColorMatrix in="noise" type="matrix" values="3 0 0 0 -1  0 1 0 0 0  0 0 0 0 .5  0 0 0 0 1" result="bands"/>
     <feDisplacementMap in="SourceGraphic" in2="bands" scale="46" xChannelSelector="R" yChannelSelector="B" result="torn"/>
-    <feColorMatrix in="torn" type="matrix" values="1 .3 .3 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .95 0" result="red"/>
+    <feColorMatrix in="torn" type="matrix" values="1 .35 .35 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
     <feOffset in="red" dx="-10" dy="0" result="redShift"/>
-    <feColorMatrix in="torn" type="matrix" values="0 0 0 0 0  .85 .45 .45 0 0  .85 .45 .45 0 0  0 0 0 .9 0" result="cyan"/>
-    <feOffset in="cyan" dx="7" dy="0" result="cyanShift"/>
-    <feColorMatrix in="torn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  .85 .5 .5 0 0  0 0 0 .8 0" result="blue"/>
-    <feOffset in="blue" dx="17" dy="0" result="blueShift"/>
-    <feBlend in="redShift" in2="cyanShift" mode="screen" result="rg"/>
-    <feBlend in="rg" in2="blueShift" mode="screen" result="rgb"/>
-    <feBlend in="rgb" in2="torn" mode="screen"/>
+    <feColorMatrix in="torn" type="matrix" values=".55 .20 .20 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .8 0" result="darkRed"/>
+    <feOffset in="darkRed" dx="10" dy="0" result="darkShift"/>
+    <feColorMatrix in="torn" type="matrix" values=".32 .13 .13 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 0" result="deepRed"/>
+    <feOffset in="deepRed" dx="22" dy="0" result="deepShift"/>
+    <feBlend in="redShift" in2="darkShift" mode="screen" result="redTears"/>
+    <feBlend in="redTears" in2="deepShift" mode="screen" result="redTrails"/>
+    <feBlend in="redTrails" in2="red" mode="screen"/>
   </filter></defs>
 </svg>
 <div id="dg-intro" hidden aria-label="Digital Guts introduction">
-  <video id="dg-intro-video" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="dg-intro-video" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
   <img id="dg-intro-logo" srcset="/optimized/v1/logo-320.webp 320w, /optimized/v1/logo-640.webp 640w, /optimized/v1/logo-960.webp 960w, /optimized/v1/logo-1200.webp 1200w, /optimized/v1/logo-1400.webp 1400w" sizes="(max-width: 538px) 78vw, (max-width: 700px) 420px, (max-width: 1076px) 52vw, 560px" src="LOGO.PNG" alt="" aria-hidden="true" decoding="async" onerror="if(this.hasAttribute('srcset')){this.removeAttribute('srcset');event.stopImmediatePropagation();return;}">
+  <button type="button" id="dg-intro-play" hidden>PLAY INTRO</button>
   <button type="button" id="dg-intro-skip">SKIP</button>
 </div>
 <script>
 (() => {
-  const key = 'dg-intro-seen-v1';
-  if (location.pathname !== '/' || location.hash || location.search || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (_) { /* No storage: allow the short intro. */ }
+  if (!['/','/index.html'].includes(location.pathname) || location.hash || new URLSearchParams(location.search).has('product') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const html = document.documentElement;
   const intro = document.getElementById('dg-intro');
   const video = document.getElementById('dg-intro-video');
   const skip = document.getElementById('dg-intro-skip');
+  const play = document.getElementById('dg-intro-play');
   let done = false, frame = 0, timer = 0;
   function finish(reveal = true) {
     if (done) return;
@@ -1680,17 +1682,32 @@ html.dg-intro-reveal .site { animation: dg-rgb-glitch 480ms steps(1,end) both; }
     if (Number.isFinite(video.duration) && video.currentTime >= video.duration / 2) intro.classList.add('dg-intro-logo-on');
     frame = requestAnimationFrame(checkTime);
   }
-  video.muted = true; video.playsInline = true;
+  video.defaultMuted = true; video.muted = true; video.playsInline = true; video.preload = "auto";
+  const setRate = () => { try { video.playbackRate = 0.7; } catch (_) {} };
+  setRate(); video.addEventListener("loadedmetadata", setRate);
   intro.hidden = false; html.classList.add('dg-intro-playing');
   skip.addEventListener('click', () => finish());
   document.addEventListener('keydown', onKey);
   video.addEventListener('ended', () => finish(), { once: true });
   video.addEventListener('error', () => finish(false), { once: true });
   video.addEventListener('timeupdate', () => { if (Number.isFinite(video.duration) && video.currentTime >= video.duration / 2) intro.classList.add('dg-intro-logo-on'); });
-  timer = setTimeout(() => finish(false), 3000);
+  function startPlayback() {
+    if (done) return;
+    clearTimeout(timer); timer = setTimeout(() => finish(false), 5000);
+    setRate();
+    const playback = video.play();
+    if (playback) playback.then(() => { play.hidden = true; }).catch(error => {
+      if (done) return;
+      if (error.name === 'NotAllowedError') play.hidden = false;
+      else finish(false);
+    });
+  }
+  play.addEventListener('click', startPlayback);
+  timer = setTimeout(() => finish(false), 5000);
   video.src = '/dg-intro.mp4';
   frame = requestAnimationFrame(checkTime);
-  const playback = video.play(); if (playback) playback.catch(() => finish(false));
+  // Allow the black intro and video to paint before starting, including on a reload.
+  requestAnimationFrame(() => requestAnimationFrame(startPlayback));
 })();
 </script>
 
@@ -2280,7 +2297,7 @@ const spiralPhotoThumb = spiralPhotoViewer.querySelector(".dg-photo-thumb");
 const spiralPhotoFull = spiralPhotoViewer.querySelector(".dg-photo-full");
 const spiralMain = spiralStage.closest("main");
 let spiralPhotoTrigger = null, spiralPhotoSession = null, spiralPreviousInert = false;
-let spiralPhotoReturning = false, spiralPhotoFrame = 0, spiralPhotoAspect = 1;
+let spiralPhotoReturning = false, spiralPhotoFrame = 0;
 const spiralReduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function spiralCardRect(card) {
   const r = card.getBoundingClientRect();
@@ -2288,9 +2305,8 @@ function spiralCardRect(card) {
 }
 function spiralCenterRect() {
   const r = spiralPhotoViewer.getBoundingClientRect();
-  const maxW = r.width * .92, maxH = r.height * .90;
-  const w = Math.min(maxW, maxH * spiralPhotoAspect), h = w / spiralPhotoAspect;
-  return { x:(r.width-w)/2, y:(r.height-h)/2, w, h, radius:0, opacity:1 };
+  const size = Math.min(420, r.width * .76, r.height * .62);
+  return { x:(r.width-size)/2, y:(r.height-size)/2, w:size, h:size, radius:Math.max(10,size/14), opacity:1 };
 }
 function spiralCurrentPhotoRect() {
   const r = spiralPhotoButton.getBoundingClientRect();
@@ -2326,7 +2342,6 @@ function openSpiralPhoto(card) {
   spiralPhotoSession = session;
   spiralPhotoTrigger = card;
   spiralPhotoReturning = false;
-  spiralPhotoAspect = image.naturalWidth / image.naturalHeight;
   spiralPhotoButton.classList.remove("has-full");
   spiralPhotoButton.setAttribute("aria-label", "Return " + image.alt + " to carousel");
   spiralPhotoThumb.src = image.currentSrc || image.src;
@@ -2337,12 +2352,10 @@ function openSpiralPhoto(card) {
   spiralMain.inert = true;
   spiralPhotoButton.focus({preventScroll:true});
   flySpiralPhoto(start, spiralCenterRect, 460);
-  // Load the un-cropped original only when enlarged; keep the thumbnail visible during loading.
+  // Load a sharper original for the same rounded square crop without restarting the flight.
   spiralPhotoFull.onload = () => {
     if (spiralPhotoSession !== session || spiralPhotoReturning || !spiralPhotoFull.naturalWidth) return;
-    spiralPhotoAspect = spiralPhotoFull.naturalWidth / spiralPhotoFull.naturalHeight;
     spiralPhotoButton.classList.add("has-full");
-    flySpiralPhoto(spiralCurrentPhotoRect(), spiralCenterRect, 400);
   };
   spiralPhotoFull.onerror = () => {
     if (spiralPhotoSession !== session || spiralPhotoReturning) return;
